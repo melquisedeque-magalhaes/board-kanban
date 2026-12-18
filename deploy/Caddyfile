@@ -1,0 +1,12 @@
+# HTTPS automático (Let's Encrypt) para o domínio do board.
+{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000 {
+		# /api/mcp responde em streaming: repassa cada pedaço sem buffer.
+		flush_interval -1
+		transport http {
+			read_timeout 15m
+			write_timeout 15m
+		}
+	}
+}
