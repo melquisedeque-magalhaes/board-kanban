@@ -1,0 +1,58 @@
+name: Deploy EC2
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ec2
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  INSTANCE_ID: i-002f22a4f7888756c
+  ROLE_ARN: arn:aws:iam::084375561381:role/board-kanban-deploy-gha
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ env.ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Conferir se a EC2 está ligada
+        run: |
+          state=$(aws ec2 describe-instances --instance-ids "$INSTANCE_ID" --query 'Reservations[0].Instances[0].State.Name' --output text)
+          if [ "$state" != "running" ]; then
+            echo "::error::EC2 do board está '$state' (desligada fora do horário). Rode este workflow de novo quando ela estiver ligada."
+            exit 1
+          fi
+
+      - name: Deploy via SSM
+        run: |
+          cmd_id=$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --comment "deploy ${GITHUB_SHA::7}" \
+            --timeout-seconds 1500 \
+            --parameters "commands=[\"set -e\",\"mkdir -p /opt/board-kanban\",\"if [ ! -d /opt/board-kanban/app/.git ]; then git clone --quiet https://github.com/${GITHUB_REPOSITORY}.git /opt/board-kanban/app; fi\",\"cd /opt/board-kanban/app && git fetch --quiet origin main && git checkout --quiet --force ${GITHUB_SHA}\",\"/opt/board-kanban/app/deploy/deploy.sh ${GITHUB_SHA}\"],executionTimeout=[\"1500\"]" \
+            --query Command.CommandId --output text)
+          echo "Comando SSM: $cmd_id"
+          for _ in $(seq 1 150); do
+            status=$(aws ssm get-command-invocation --command-id "$cmd_id" --instance-id "$INSTANCE_ID" --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in
+              Success|Failed|Cancelled|TimedOut) break ;;
+            esac
+            sleep 10
+          done
+          aws ssm get-command-invocation --command-id "$cmd_id" --instance-id "$INSTANCE_ID" --query StandardOutputContent --output text | tail -n 40
+          aws ssm get-command-invocation --command-id "$cmd_id" --instance-id "$INSTANCE_ID" --query StandardErrorContent --output text | tail -n 40
+          [ "$status" = "Success" ] || { echo "::error::Deploy terminou com status $status"; exit 1; }

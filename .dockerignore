@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+.vercel
+coverage
+*.png
+docs
+.github
+deploy
