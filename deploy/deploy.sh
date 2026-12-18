@@ -28,4 +28,6 @@ done
 [ "$status" = "healthy" ] || { docker compose -f docker-compose.prod.yml logs --tail 80 app; exit 1; }
 
 docker image prune -f >/dev/null
+# Cache de build cresce a cada deploy; disco é de 30 GB.
+docker builder prune -f --filter until=168h >/dev/null
 echo "Deploy de ${SHA} concluído."
