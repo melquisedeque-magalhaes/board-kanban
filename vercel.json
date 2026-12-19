@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "destination": "https://board-kanban.32-194-4-179.sslip.io/:path*",
+      "statusCode": 308
+    }
+  ]
+}
