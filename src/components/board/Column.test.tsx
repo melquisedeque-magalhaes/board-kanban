@@ -42,6 +42,7 @@ describe("Column", () => {
 
   it("mostra os campos de classificação no card", () => {
     const { html } = render([card(1, { origin: "PROD", resource: "BASE_CONHECIMENTO", platform: "DESKTOP_MACOS", foundPhase: "NIGHTLY_E2E", severity: "ALTA", priority: "CRITICA" })]);
-    for (const label of ["Produção", "Base de conhecimento", "Desktop macOS", "Fase: Nightly/e2e", "Sev. Alta", "Urgente"]) expect(html).toContain(label);
+    for (const label of ["Produção · Base de conhecimento · Desktop macOS", "Sev. Alta", "Urgente"]) expect(html).toContain(label);
+    expect(html).not.toContain("Nightly/e2e"); // fase só no drawer e no filtro
   });
 });

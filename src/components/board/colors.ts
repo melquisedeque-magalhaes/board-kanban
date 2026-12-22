@@ -79,6 +79,11 @@ export const PRIORITY: Record<string, Swatch & { label: string }> = {
   BAIXA: { label: "Pode esperar", bg: "#e3e2e0", text: "#5f5e5b" },
 };
 
+// Cor da bandeira de prioridade no card (sem fundo, para não competir com a severidade).
+export const PRIORITY_FLAG: Record<string, string> = {
+  CRITICA: "#e5484d", ALTA: "#e8892f", MEDIA: "#5b8def", BAIXA: "#a3a19c",
+};
+
 export const CARD_TYPE: Record<string, Swatch & { label: string }> = {
   BUG: { label: "Bug", bg: "#ffe2dd", text: "#5d2117" },
   FEATURE: { label: "Feature", bg: "#d3e5ef", text: "#183347" },

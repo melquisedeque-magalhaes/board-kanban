@@ -80,7 +80,6 @@ export function Column({
   totalCards?: number;
 }) {
   const { setNodeRef: setCardsRef } = useDroppable({ id: column.id });
-  const swatch = columnSwatch(column.name, column.color);
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState(column.name);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -246,7 +245,7 @@ export function Column({
       <SortableContext items={visible.map((c) => c.id)} strategy={verticalListSortingStrategy}>
         <div ref={setCardsRef} className="flex min-h-2 flex-col gap-2">
           {visible.map((c) => (
-            <Card key={c.id} card={c} statusName={column.name} statusSwatch={swatch} onOpen={onOpen} onArchive={onArchive} dragDisabled={dragDisabled} />
+            <Card key={c.id} card={c} onOpen={onOpen} onArchive={onArchive} dragDisabled={dragDisabled} />
           ))}
         </div>
       </SortableContext>
