@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { MessageCircle, MoreHorizontal, Link2, Archive, Ban, TriangleAlert, Wrench, CornerLeftUp, CircleCheck, Bot } from "lucide-react";
+import { MessageCircle, MoreHorizontal, Link2, Archive, Ban, TriangleAlert, Wrench, CornerLeftUp, CircleCheck, Bot, Flag } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +12,7 @@ import {
 import {
   ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem,
 } from "@/components/ui/context-menu";
-import { PRIORITY, CARD_TYPE, BLOCKER, BOT, avatarColor, initials, type Swatch } from "./colors";
+import { PRIORITY, PRIORITY_FLAG, CARD_TYPE, CARD_ENVIRONMENT, CARD_RESOURCE, CARD_PLATFORM, SEVERITY, SEVERITY_SWATCH, BLOCKER, BOT, avatarColor, initials, type CardResource, type CardPlatform, type CardStage, type Severity } from "./colors";
 import { WorkflowTags, type WorkflowActivity } from "@/components/workflows/workflow-ui";
 
 export function cardLink(id: string) {
@@ -25,6 +25,11 @@ export interface CardData {
   createdAt: string;
   priority?: "CRITICA" | "ALTA" | "MEDIA" | "BAIXA" | null;
   type?: "BUG" | "FEATURE" | "TAREFA" | "SUBTASK" | null;
+  environment?: "PROD" | "HML" | null;
+  resource?: CardResource | null;
+  platform?: CardPlatform | null;
+  foundStage?: CardStage | null;
+  severity?: Severity | null;
   blocker?: "IMPEDIMENTO" | "AVISO" | "AJUSTES" | null;
   bot?: boolean;
   aiActivities?: WorkflowActivity[];
@@ -40,17 +45,19 @@ export interface CardData {
 // Visual puro do card — reusado pela versão sortable e pelo DragOverlay.
 export function CardView({
   card,
-  statusName,
-  statusSwatch,
   dragging,
 }: {
   card: CardData;
-  statusName: string;
-  statusSwatch: Swatch;
   dragging?: boolean;
 }) {
   const pr = card.priority ? PRIORITY[card.priority] : null;
   const ty = card.type ? CARD_TYPE[card.type] : null;
+  // Contexto numa linha só, sem chip. A etapa fica no drawer e no filtro.
+  const context = [
+    card.environment && CARD_ENVIRONMENT[card.environment].label,
+    card.resource && CARD_RESOURCE[card.resource],
+    card.platform && CARD_PLATFORM[card.platform],
+  ].filter(Boolean).join(" · ");
   const bl = card.blocker ? BLOCKER[card.blocker] : null;
   const kids = card.children ?? [];
   const operating = card.bot || card.aiActivities?.some((activity) => activity.status === "RUNNING");
@@ -83,13 +90,9 @@ export function CardView({
         {card.title}
       </div>
 
-      <Badge
-        variant="secondary"
-        className="self-start border-transparent font-medium"
-        style={{ background: statusSwatch.bg, color: statusSwatch.text }}
-      >
-        {statusName}
-      </Badge>
+      {context ? (
+        <div className="truncate text-xs text-muted-foreground" title={context}>{context}</div>
+      ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
         {card.assignees.length > 0 && (
@@ -133,14 +136,21 @@ export function CardView({
             {ty.label}
           </Badge>
         ) : null}
-        {pr ? (
+        {card.severity ? (
           <Badge
             variant="secondary"
             className="border-transparent font-medium"
-            style={{ background: pr.bg, color: pr.text }}
+            style={{ background: SEVERITY_SWATCH[card.severity].bg, color: SEVERITY_SWATCH[card.severity].text }}
+            title="Severidade (gravidade do defeito)"
           >
-            {pr.label}
+            Sev. {SEVERITY[card.severity]}
           </Badge>
+        ) : null}
+        {pr ? (
+          <span className="flex items-center gap-1 text-xs font-medium" title={`Prioridade: ${pr.label}`}>
+            <Flag className="size-3" style={{ color: PRIORITY_FLAG[card.priority!] }} fill="currentColor" />
+            {pr.label}
+          </span>
         ) : null}
         {card.version ? (
           <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
@@ -186,15 +196,11 @@ export function CardView({
 
 export function Card({
   card,
-  statusName,
-  statusSwatch,
   onOpen,
   onArchive,
   dragDisabled,
 }: {
   card: CardData;
-  statusName: string;
-  statusSwatch: Swatch;
   onOpen?: (id: string) => void;
   onArchive?: (id: string) => void;
   dragDisabled?: boolean;
@@ -263,7 +269,7 @@ export function Card({
               )}
             </DropdownMenuContent>
           </DropdownMenu>
-          <CardView card={card} statusName={statusName} statusSwatch={statusSwatch} />
+          <CardView card={card} />
         </div>
       </ContextMenuTrigger>
       <ContextMenuContent>

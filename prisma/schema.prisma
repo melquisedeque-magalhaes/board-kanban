@@ -20,6 +20,47 @@ enum CardType {
   SUBTASK
 }
 
+// Ambiente onde a demanda foi encontrada/aberta.
+enum CardEnvironment {
+  PROD
+  HML
+}
+
+// Área do produto afetada.
+enum CardResource {
+  CHAT
+  WORKFLOW_RUNS
+  BASE_CONHECIMENTO
+  MCP
+  ADMIN
+  INFRA
+}
+
+// Onde o problema/demanda acontece.
+enum CardPlatform {
+  WEB
+  DESKTOP_WINDOWS
+  DESKTOP_MACOS
+  API
+}
+
+// Etapa em que o bug foi achado.
+enum CardStage {
+  DEV
+  TESTE_QA
+  CAMPANHA
+  NIGHTLY_E2E
+  PRODUCAO
+}
+
+// Gravidade do defeito (prioridade é a urgência de negócio).
+enum Severity {
+  CRITICA
+  ALTA
+  MEDIA
+  BAIXA
+}
+
 enum Blocker {
   IMPEDIMENTO
   AVISO
@@ -83,6 +124,11 @@ model Card {
   documentation String?        @db.Text
   priority      Priority?
   type          CardType?
+  environment        CardEnvironment?
+  resource      CardResource?
+  platform      CardPlatform?
+  foundStage    CardStage?
+  severity      Severity?
   version       String?
   branchUrl     String?
   dueDate       DateTime?
@@ -111,6 +157,7 @@ model Card {
   updatedAt     DateTime       @updatedAt
 
   @@index([archivedAt])
+  @@index([columnId, archivedAt])
   @@index([parentId])
 }
 
@@ -216,6 +263,8 @@ model Comment {
   body        String       @db.Text
   attachments Attachment[]
   createdAt   DateTime     @default(now())
+
+  @@index([cardId])
 }
 
 model Counter {

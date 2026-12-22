@@ -12,7 +12,6 @@ import {
   type ColumnActions, type ColumnData,
 } from "./Column";
 import { CardView } from "./Card";
-import { columnSwatch } from "./colors";
 import { applyView, canReorder, type ViewState } from "./view";
 import { positionBetween } from "@/lib/positions";
 import { toast } from "sonner";
@@ -302,8 +301,6 @@ export function Board({ columns, setColumns, users, view, currentUser, onAdd, on
         ) : active ? (
           <CardView
             card={active.card}
-            statusName={active.col.name}
-            statusSwatch={columnSwatch(active.col.name, active.col.color)}
             dragging
           />
         ) : null}

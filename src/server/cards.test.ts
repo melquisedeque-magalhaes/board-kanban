@@ -60,6 +60,19 @@ describe("listColumns", () => {
   });
 });
 
+describe("listColumns — payload do board", () => {
+  it("não pede descrição nem documentação, só o que a tela usa", async () => {
+    dbMock.column.findMany.mockResolvedValue([]);
+    await listColumns();
+    const { cards } = dbMock.column.findMany.mock.calls[0][0].include;
+    expect(cards.include).toBeUndefined();
+    expect(cards.select).not.toHaveProperty("details");
+    expect(cards.select).not.toHaveProperty("documentation");
+    expect(cards.select).toMatchObject({ title: true, priority: true, environment: true, resource: true, platform: true, foundStage: true, severity: true });
+    expect(cards.where).toEqual({ archivedAt: null });
+  });
+});
+
 describe("resolveColumnId", () => {
   it("usa columnId direto se válido", async () => {
     dbMock.column.findUnique.mockResolvedValue({ id: "c1" });
@@ -299,6 +312,53 @@ describe("createCard subtask/blocker", () => {
       }),
     }));
     expect(triggerMock.dispatchCardCreated).toHaveBeenCalledWith({ id: "new1" });
+  });
+});
+
+describe("campos de classificação do card", () => {
+  it("grava ao criar", async () => {
+    dbMock.card.findMany.mockResolvedValue([]);
+    dbMock.card.create.mockResolvedValue({ id: "c1" });
+    await createCard({ columnId: "c1", title: "x", code: "TI-9", type: "BUG", environment: "PROD", resource: "MCP", platform: "API", foundStage: "CAMPANHA", severity: "MEDIA" });
+    expect(dbMock.card.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ environment: "PROD", resource: "MCP", platform: "API", foundStage: "CAMPANHA", severity: "MEDIA" }),
+    }));
+  });
+  it("recusa ambiente, etapa e severidade fora de bug, sem gravar", async () => {
+    dbMock.card.findUnique.mockResolvedValue({ blocker: null, type: "FEATURE" });
+    await expect(createCard({ columnId: "c1", title: "x", type: "TAREFA", severity: "ALTA" })).rejects.toThrow("severity");
+    await expect(createCard({ columnId: "c1", title: "x", environment: "HML" })).rejects.toThrow("environment");
+    await expect(updateCard("c1", { foundStage: "DEV" })).rejects.toThrow("foundStage");
+    expect(dbMock.card.create).not.toHaveBeenCalled();
+    expect(dbMock.card.update).not.toHaveBeenCalled();
+  });
+  it("vira bug e recebe os campos na mesma edição", async () => {
+    dbMock.card.findUnique.mockResolvedValue({ blocker: null, type: "TAREFA" });
+    dbMock.card.update.mockResolvedValue({ id: "c1" });
+    await updateCard("c1", { type: "BUG", severity: "ALTA" });
+    expect(dbMock.card.update.mock.calls[0][0].data).toMatchObject({ type: "BUG", severity: "ALTA" });
+  });
+  it("deixar de ser bug limpa os campos de bug e mantém recurso e plataforma", async () => {
+    dbMock.card.findUnique.mockResolvedValue({ blocker: null, type: "BUG" });
+    dbMock.card.update.mockResolvedValue({ id: "c1" });
+    await updateCard("c1", { type: "FEATURE" });
+    const { data } = dbMock.card.update.mock.calls[0][0];
+    expect(data).toMatchObject({ type: "FEATURE", environment: null, foundStage: null, severity: null });
+    expect(data.resource).toBeUndefined();
+    expect(data.platform).toBeUndefined();
+  });
+  it("altera e limpa com null", async () => {
+    dbMock.card.findUnique.mockResolvedValue({ blocker: null, type: "BUG" });
+    dbMock.card.update.mockResolvedValue({ id: "c1" });
+    for (const fields of [
+      { environment: "HML", resource: "CHAT", platform: "WEB", foundStage: "CAMPANHA", severity: "MEDIA" },
+      { environment: null, resource: null, platform: null, foundStage: null, severity: null },
+    ] as const) {
+      await updateCard("c1", fields);
+      expect(dbMock.card.update).toHaveBeenLastCalledWith(expect.objectContaining({
+        data: expect.objectContaining(fields),
+      }));
+    }
   });
 });
 
@@ -581,7 +641,7 @@ describe("projeção enxuta para MCP", () => {
     id: "c1", code: "TI-1", title: "Título", columnId: "col1",
     details: "# markdown longo".repeat(500),
     documentation: "docs longos".repeat(200),
-    priority: "ALTA", type: "BUG", version: "2.3.1", branchUrl: "http://git/x",
+    priority: "ALTA", type: "BUG", environment: "HML", resource: "CHAT", platform: "WEB", foundStage: "CAMPANHA", severity: "MEDIA", version: "2.3.1", branchUrl: "http://git/x",
     dueDate: null, position: 1000, parentId: null, blocker: "AVISO",
     blockerReason: "esperando", bot: false,
     createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-02T00:00:00.000Z",
@@ -614,6 +674,7 @@ describe("projeção enxuta para MCP", () => {
       expect(s.columnId).toBe("col1");
       expect(s.position).toBe(1000);
       expect(s.blocker).toBe("AVISO");
+      expect(s).toMatchObject({ environment: "HML", resource: "CHAT", platform: "WEB", foundStage: "CAMPANHA", severity: "MEDIA" });
       expect(s.comments).toBe(3);
       expect(s.children).toBe(1);
     });
@@ -686,15 +747,15 @@ describe("projeção enxuta para MCP", () => {
       expect(out.hasMore).toBe(false);
     });
 
-    it("preserva o filtro por coluna, prioridade e tipo", async () => {
+    it("preserva o filtro por coluna e pelos campos de classificação", async () => {
       dbMock.card.count.mockResolvedValue(0);
       dbMock.card.findMany.mockResolvedValue([]);
 
-      await listCardsSummary({ columnId: "col1", priority: "ALTA", type: "BUG" });
+      await listCardsSummary({ columnId: "col1", priority: "ALTA", type: "BUG", environment: "PROD", resource: "MCP", platform: "API", foundStage: "CAMPANHA", severity: "MEDIA" });
 
       const arg = dbMock.card.findMany.mock.calls[0][0];
       expect(arg.where).toMatchObject({
-        archivedAt: null, columnId: "col1", priority: "ALTA", type: "BUG",
+        archivedAt: null, columnId: "col1", priority: "ALTA", type: "BUG", environment: "PROD", resource: "MCP", platform: "API", foundStage: "CAMPANHA", severity: "MEDIA",
       });
     });
   });

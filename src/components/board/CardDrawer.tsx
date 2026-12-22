@@ -5,7 +5,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
   Hash, Flag, CalendarDays, CircleDot, Users as UsersIcon, Check, Plus,
-  FileText, Paperclip, Eye, Pencil, Loader2, X, Archive, Tag, GitBranch, Clock,
+  FileText, Paperclip, Eye, Pencil, Loader2, X, Archive, Tag, Server, Boxes, Monitor, Milestone, Gauge, GitBranch, Clock,
   Package, UserPlus, ExternalLink, Ban, TriangleAlert, Wrench, ListTree, CornerLeftUp, BookText,
   Trash2, Bot, FlaskConical,
 } from "lucide-react";
@@ -14,7 +14,7 @@ import { CardWorkflows } from "@/components/workflows/CardWorkflows";
 import type { WorkflowActivity } from "@/components/workflows/workflow-ui";
 import type { ColumnData } from "./Column";
 import type { UserLite } from "./Chrome";
-import { avatarColor, initials, columnSwatch, CARD_TYPE, BLOCKER, BOT } from "./colors";
+import { avatarColor, initials, columnSwatch, CARD_TYPE, PRIORITY, CARD_RESOURCE, CARD_PLATFORM, CARD_STAGE, SEVERITY, BLOCKER, BOT, type CardResource, type CardPlatform, type CardStage, type Severity } from "./colors";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,11 @@ interface CardDetail {
   documentation: string | null;
   priority: "CRITICA" | "ALTA" | "MEDIA" | "BAIXA" | null;
   type: "BUG" | "FEATURE" | "TAREFA" | "SUBTASK" | null;
+  environment: "PROD" | "HML" | null;
+  resource: CardResource | null;
+  platform: CardPlatform | null;
+  foundStage: CardStage | null;
+  severity: Severity | null;
   blocker: "IMPEDIMENTO" | "AVISO" | "AJUSTES" | null;
   blockerReason: string | null;
   bot: boolean;
@@ -78,10 +83,7 @@ const isImage = (a: Attachment) =>
 
 const PR_OPTS = [
   { v: "none", label: "Vazio" },
-  { v: "CRITICA", label: "Crítica" },
-  { v: "ALTA", label: "Alta" },
-  { v: "MEDIA", label: "Média" },
-  { v: "BAIXA", label: "Baixa" },
+  ...Object.entries(PRIORITY).map(([v, { label }]) => ({ v, label })),
 ];
 
 const TYPE_OPTS = [
@@ -90,6 +92,32 @@ const TYPE_OPTS = [
   { v: "FEATURE", label: "Feature" },
   { v: "TAREFA", label: "Tarefa" },
   { v: "SUBTASK", label: "Subtask" },
+];
+
+const ENVIRONMENT_OPTS = [
+  { v: "none", label: "Vazio" },
+  { v: "PROD", label: "Produção" },
+  { v: "HML", label: "HML" },
+];
+
+const RESOURCE_OPTS = [
+  { v: "none", label: "Vazio" },
+  ...Object.entries(CARD_RESOURCE).map(([v, label]) => ({ v, label })),
+];
+
+const PLATFORM_OPTS = [
+  { v: "none", label: "Vazio" },
+  ...Object.entries(CARD_PLATFORM).map(([v, label]) => ({ v, label })),
+];
+
+const STAGE_OPTS = [
+  { v: "none", label: "Vazio" },
+  ...Object.entries(CARD_STAGE).map(([v, label]) => ({ v, label })),
+];
+
+const SEVERITY_OPTS = [
+  { v: "none", label: "Vazio" },
+  ...Object.entries(SEVERITY).map(([v, label]) => ({ v, label })),
 ];
 
 function Row({ icon: Icon, label, children }: { icon: React.ElementType; label: string; children: React.ReactNode }) {
@@ -518,6 +546,78 @@ export function CardDrawer({ cardId, columns, users, currentUser, onClose, onCha
                   <SelectContent>
                     <SelectGroup>
                       {TYPE_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Row>
+
+              {card.type === "BUG" ? (
+                <>
+                  <Row icon={Server} label="Ambiente">
+                    <Select
+                      value={card.environment ?? "none"}
+                      onValueChange={(v) => patch({ environment: v === "none" ? null : v })}
+                    >
+                      <SelectTrigger size="sm" className="w-40 border-0 bg-transparent shadow-none hover:bg-accent"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          {ENVIRONMENT_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </Row>
+                  <Row icon={Milestone} label="Etapa">
+                    <Select
+                      value={card.foundStage ?? "none"}
+                      onValueChange={(v) => patch({ foundStage: v === "none" ? null : v })}
+                    >
+                      <SelectTrigger size="sm" className="w-52 border-0 bg-transparent shadow-none hover:bg-accent"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          {STAGE_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </Row>
+                  <Row icon={Gauge} label="Severidade">
+                    <Select
+                      value={card.severity ?? "none"}
+                      onValueChange={(v) => patch({ severity: v === "none" ? null : v })}
+                    >
+                      <SelectTrigger size="sm" className="w-52 border-0 bg-transparent shadow-none hover:bg-accent"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          {SEVERITY_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </Row>
+                </>
+              ) : null}
+
+              <Row icon={Boxes} label="Recurso">
+                <Select
+                  value={card.resource ?? "none"}
+                  onValueChange={(v) => patch({ resource: v === "none" ? null : v })}
+                >
+                  <SelectTrigger size="sm" className="w-52 border-0 bg-transparent shadow-none hover:bg-accent"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {RESOURCE_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Row>
+
+              <Row icon={Monitor} label="Plataforma">
+                <Select
+                  value={card.platform ?? "none"}
+                  onValueChange={(v) => patch({ platform: v === "none" ? null : v })}
+                >
+                  <SelectTrigger size="sm" className="w-52 border-0 bg-transparent shadow-none hover:bg-accent"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {PLATFORM_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
                     </SelectGroup>
                   </SelectContent>
                 </Select>

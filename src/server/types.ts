@@ -1,5 +1,5 @@
-import type { Priority, CardType, Blocker } from "@prisma/client";
-export type { Priority, CardType, Blocker };
+import type { Priority, CardType, CardEnvironment, CardResource, CardPlatform, CardStage, Severity, Blocker } from "@prisma/client";
+export type { Priority, CardType, CardEnvironment, CardResource, CardPlatform, CardStage, Severity, Blocker };
 
 export interface CardFilter {
   /** id ou nome do board. Escopa a busca e o columnName; sem ele, columnName
@@ -10,6 +10,11 @@ export interface CardFilter {
   assignee?: string; // nome ou id
   priority?: Priority;
   type?: CardType;
+  environment?: CardEnvironment;
+  resource?: CardResource;
+  platform?: CardPlatform;
+  foundStage?: CardStage;
+  severity?: Severity;
 }
 export interface CreateCardInput {
   board?: string; // id ou nome; escopa columnName (default: board principal)
@@ -20,6 +25,11 @@ export interface CreateCardInput {
   details?: string;
   priority?: Priority;
   type?: CardType;
+  environment?: CardEnvironment;
+  resource?: CardResource;
+  platform?: CardPlatform;
+  foundStage?: CardStage;
+  severity?: Severity;
   version?: string;
   branchUrl?: string;
   requestedBy?: string; // id, nome ou e-mail
@@ -39,6 +49,11 @@ export interface UpdateCardInput {
   details?: string | null;
   priority?: Priority | null;
   type?: CardType | null;
+  environment?: CardEnvironment | null;
+  resource?: CardResource | null;
+  platform?: CardPlatform | null;
+  foundStage?: CardStage | null;
+  severity?: Severity | null;
   version?: string | null;
   branchUrl?: string | null;
   requestedBy?: string | null; // id, nome ou e-mail
