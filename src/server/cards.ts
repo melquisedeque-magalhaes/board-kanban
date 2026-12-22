@@ -28,6 +28,29 @@ const cardInclude = {
   _count: { select: { comments: true } },
 } as const;
 
+// Forma do card NO BOARD: só o que a tela desenha, filtra e ordena. Descrição e
+// documentação ficam de fora (o drawer busca o card completo em /api/cards/[id]);
+// com mais de mil cards abertos elas dominavam a resposta.
+const personSelect = { select: { id: true, name: true, avatarUrl: true } } as const;
+const boardCardSelect = {
+  id: true, code: true, title: true, position: true, createdAt: true,
+  priority: true, type: true, origin: true, resource: true, platform: true, foundPhase: true, severity: true,
+  version: true, blocker: true, bot: true,
+  aiActivities: {
+    select: {
+      id: true, type: true, status: true, createdAt: true, workflowId: true, workflowName: true,
+      workflow: { select: { id: true, name: true, color: true, active: true } },
+    },
+    orderBy: cardInclude.aiActivities.orderBy,
+  },
+  assignees: personSelect,
+  testedBy: personSelect,
+  labels: true,
+  parent: cardInclude.parent,
+  children: cardInclude.children,
+  _count: cardInclude._count,
+} as const;
+
 // Nome de coluna só é único dentro do board, então o nome resolve no board
 // informado (ou no default). Id é global e dispensa o board.
 async function findColumnIdByName(name: string, board?: string): Promise<string | undefined> {
@@ -107,7 +130,7 @@ export async function listColumns(board?: string | null) {
     include: {
       _count: { select: { subscriptions: true } },
       // Board não mostra cards arquivados.
-      cards: { where: { archivedAt: null }, orderBy: { position: "asc" }, include: cardInclude },
+      cards: { where: { archivedAt: null }, orderBy: { position: "asc" }, select: boardCardSelect },
     },
   });
 }
@@ -152,7 +175,7 @@ export function clampMcpLimit(raw?: number): number {
 
 // `select`, não `include`: assim details/documentation não saem nem do banco.
 const cardSummarySelect = {
-  id: true, code: true, title: true, columnId: true, priority: true, type: true,
+  id: true, code: true, title: true, columnId: true, priority: true, type: true, origin: true, resource: true, platform: true, foundPhase: true, severity: true,
   version: true, branchUrl: true, dueDate: true, position: true, parentId: true,
   blocker: true, blockerReason: true, bot: true, createdAt: true, updatedAt: true,
   assignees: { select: { name: true } },
@@ -169,6 +192,11 @@ interface CardSummarySource {
   columnId: string;
   priority?: unknown;
   type?: unknown;
+  origin?: unknown;
+  resource?: unknown;
+  platform?: unknown;
+  foundPhase?: unknown;
+  severity?: unknown;
   version?: string | null;
   branchUrl?: string | null;
   dueDate?: Date | string | null;
@@ -193,6 +221,11 @@ export interface CardSummary {
   columnId: string;
   priority: unknown;
   type: unknown;
+  origin: unknown;
+  resource: unknown;
+  platform: unknown;
+  foundPhase: unknown;
+  severity: unknown;
   version: string | null;
   branchUrl: string | null;
   dueDate: Date | string | null;
@@ -224,6 +257,11 @@ export function toCardSummary(card: CardSummarySource): CardSummary {
     columnId: card.columnId,
     priority: card.priority ?? null,
     type: card.type ?? null,
+    origin: card.origin ?? null,
+    resource: card.resource ?? null,
+    platform: card.platform ?? null,
+    foundPhase: card.foundPhase ?? null,
+    severity: card.severity ?? null,
     version: card.version ?? null,
     branchUrl: card.branchUrl ?? null,
     dueDate: card.dueDate ?? null,
@@ -257,6 +295,11 @@ async function cardFilterWhere(filter: CardFilter) {
     ...(boardId ? { column: { boardId } } : {}),
     ...(filter.priority ? { priority: filter.priority } : {}),
     ...(filter.type ? { type: filter.type } : {}),
+    ...(filter.origin ? { origin: filter.origin } : {}),
+    ...(filter.resource ? { resource: filter.resource } : {}),
+    ...(filter.platform ? { platform: filter.platform } : {}),
+    ...(filter.foundPhase ? { foundPhase: filter.foundPhase } : {}),
+    ...(filter.severity ? { severity: filter.severity } : {}),
     ...(filter.assignee
       ? { assignees: { some: { OR: [
           { id: filter.assignee }, { name: filter.assignee }, { email: filter.assignee },
@@ -527,7 +570,8 @@ export async function createCard(input: CreateCardInput) {
     data: {
       columnId, title: input.title, details: input.details ?? input.description,
       documentation: input.documentation,
-      priority: input.priority, type: input.type, version: input.version,
+      priority: input.priority, type: input.type, origin: input.origin, resource: input.resource, platform: input.platform,
+      foundPhase: input.foundPhase, severity: input.severity, version: input.version,
       branchUrl: input.branchUrl, requestedById, testedById,
       code, position,
       parentId: input.parentId ?? null,
@@ -568,7 +612,8 @@ export async function updateCard(id: string, input: UpdateCardInput, actor?: str
       data: {
         title: input.title, details: input.details !== undefined ? input.details : input.description,
         documentation: input.documentation,
-        priority: input.priority, type: input.type, version: input.version,
+        priority: input.priority, type: input.type, origin: input.origin, resource: input.resource, platform: input.platform,
+      foundPhase: input.foundPhase, severity: input.severity, version: input.version,
         branchUrl: input.branchUrl, requestedById, testedById,
         code: input.code, dueDate, assignees, labels,
         parentId: input.parentId,

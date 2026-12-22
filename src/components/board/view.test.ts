@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { applyView, isFiltering, canReorder, EMPTY_VIEW } from "./view";
+import { applyView, isFiltering, canReorder, activeFilterCount, EMPTY_VIEW } from "./view";
 import type { ColumnData } from "./Column";
 
 const card = (over: Partial<ColumnData["cards"][number]>) => ({
@@ -31,6 +31,31 @@ describe("applyView", () => {
   it("filtra por prioridade e assignee", () => {
     expect(applyView(cols, { ...EMPTY_VIEW, priority: "ALTA" })[0].cards.map((c) => c.id)).toEqual(["1"]);
     expect(applyView(cols, { ...EMPTY_VIEW, assignee: "u1" })[0].cards.map((c) => c.id)).toEqual(["1"]);
+  });
+  it("filtra por origem, recurso, plataforma, fase e severidade e conta como filtro ativo", () => {
+    const c: ColumnData[] = [{ id: "c", name: "A Fazer", position: 1, cards: [
+      card({ id: "p", origin: "PROD" }), card({ id: "h", origin: "HML" }), card({ id: "n" }),
+    ] }];
+    const r: ColumnData[] = [{ id: "c", name: "A Fazer", position: 1, cards: [
+      card({ id: "a", resource: "CHAT", platform: "WEB" }), card({ id: "b", resource: "CHAT", platform: "API" }),
+    ] }];
+    const both = { ...EMPTY_VIEW, resource: "CHAT" as const, platform: "API" as const };
+    expect(applyView(r, both)[0].cards.map((x) => x.id)).toEqual(["b"]);
+    expect(activeFilterCount(both)).toBe(2);
+    expect(isFiltering(both)).toBe(true);
+    const f: ColumnData[] = [{ id: "c", name: "A Fazer", position: 1, cards: [
+      card({ id: "a", foundPhase: "CAMPANHA", severity: "ALTA" }),
+      card({ id: "b", foundPhase: "CAMPANHA", severity: "BAIXA", priority: "ALTA" }),
+    ] }];
+    const sev = { ...EMPTY_VIEW, foundPhase: "CAMPANHA" as const, severity: "ALTA" as const };
+    expect(applyView(f, sev)[0].cards.map((x) => x.id)).toEqual(["a"]);
+    expect(activeFilterCount(sev)).toBe(2);
+    expect(isFiltering(sev)).toBe(true);
+    const v = { ...EMPTY_VIEW, origin: "PROD" as const };
+    expect(applyView(c, v)[0].cards.map((x) => x.id)).toEqual(["p"]);
+    expect(applyView(c, EMPTY_VIEW)[0].cards).toHaveLength(3);
+    expect(isFiltering(v)).toBe(true);
+    expect(activeFilterCount(v)).toBe(1);
   });
   it("ordena por prioridade (CRÍTICA→BAIXA) e por título", () => {
     expect(applyView(cols, { ...EMPTY_VIEW, sort: "priority" })[0].cards.map((c) => c.id)).toEqual(["1", "3", "2"]);

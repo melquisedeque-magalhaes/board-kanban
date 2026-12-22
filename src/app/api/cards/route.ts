@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { listCards, createCard } from "@/server/cards";
 import { requireUser } from "@/server/auth-guard";
 import { syncCurrentUser } from "@/server/users";
-import type { Priority, CardType } from "@prisma/client";
+import type { Priority, CardType, CardOrigin, CardResource, CardPlatform, CardPhase, Severity } from "@prisma/client";
 
 export async function GET(req: Request) {
   const unauth = await requireUser();
@@ -14,6 +14,11 @@ export async function GET(req: Request) {
     assignee: sp.get("assignee") ?? undefined,
     priority: (sp.get("priority") as Priority) ?? undefined,
     type: (sp.get("type") as CardType) ?? undefined,
+    origin: (sp.get("origin") as CardOrigin) ?? undefined,
+    resource: (sp.get("resource") as CardResource) ?? undefined,
+    platform: (sp.get("platform") as CardPlatform) ?? undefined,
+    foundPhase: (sp.get("foundPhase") as CardPhase) ?? undefined,
+    severity: (sp.get("severity") as Severity) ?? undefined,
   });
   return NextResponse.json(cards);
 }

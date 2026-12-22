@@ -157,7 +157,7 @@ O board e a REST API ficam **atrás de login** (Clerk). O `/api/mcp` **NÃO** �
 
 - **Board**: Agrupamento top-level de colunas
 - **Column**: Coluna do kanban com cards, cor (`color`, hex) e ordem (`position`)
-- **Card**: Tarefa/item com título, descrição, prioridade, assignees, labels, comentários e a marca `bot` (em operação por um agente)
+- **Card**: Tarefa/item com título, descrição, prioridade, origem (`PROD`/`HML`), recurso, plataforma, fase, severidade, assignees, labels, comentários e a marca `bot` (em operação por um agente)
 - **User**: Usuário que pode ser assignee ou autor de comentários
 - **Label**: Tag para categorizar cards
 - **Comment**: Comentário em um card
@@ -166,7 +166,8 @@ O board e a REST API ficam **atrás de login** (Clerk). O `/api/mcp` **NÃO** �
 
 ### Enums
 
-- **Priority**: `ALTA`, `MEDIA`, `BAIXA`
+- **Priority** (urgência de negócio): `CRITICA` = Urgente, `ALTA` = Próxima, `MEDIA` = Normal, `BAIXA` = Pode esperar
+- **Severity** (gravidade do defeito): `CRITICA`, `ALTA`, `MEDIA`, `BAIXA`
 
 ## MCP Server
 
@@ -211,7 +212,7 @@ Authorization: Bearer <MCP_TOKEN>
 | `update_column` | Renomeia e/ou troca a cor de uma coluna |
 | `move_column` | Reordena a coluna (`index` 0-based) |
 | `delete_column` | Exclui a coluna — só se estiver vazia |
-| `list_cards` | Lista cards filtrando por coluna, assignee ou prioridade |
+| `list_cards` | Lista cards filtrando por coluna, assignee, prioridade, tipo, origem, recurso, plataforma, fase ou severidade |
 | `get_card` | Obtém detalhes completos de um card por `id` (com comentários) |
 | `get_card_by_code` | Obtém o card pela **chave** (`TI-282`), com comentários |
 | `create_card` | Cria um novo card em uma coluna |

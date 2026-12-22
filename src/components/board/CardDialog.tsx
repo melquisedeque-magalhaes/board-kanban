@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Copy, Check } from "lucide-react";
 import type { ColumnData } from "./Column";
 import type { UserLite } from "./Chrome";
+import { PRIORITY, CARD_RESOURCE, CARD_PLATFORM, CARD_PHASE, SEVERITY } from "./colors";
 import { Button } from "@/components/ui/button";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
@@ -16,7 +17,7 @@ import {
 
 const DRAFT_KEY = "cardDraft";
 
-interface Draft { title?: string; priority?: string; type?: string; version?: string; requestedBy?: string }
+interface Draft { title?: string; priority?: string; type?: string; origin?: string; resource?: string; platform?: string; foundPhase?: string; severity?: string; version?: string; requestedBy?: string }
 
 function readDraft(): Draft {
   if (typeof window === "undefined") return {};
@@ -35,6 +36,11 @@ export function CardDialog({ columns, users, initialColumnId, onClose, onCreated
   const [title, setTitle] = useState(draft.title ?? "");
   const [priority, setPriority] = useState(draft.priority ?? "");
   const [type, setType] = useState(draft.type ?? "");
+  const [origin, setOrigin] = useState(draft.origin ?? "");
+  const [resource, setResource] = useState(draft.resource ?? "");
+  const [platform, setPlatform] = useState(draft.platform ?? "");
+  const [foundPhase, setFoundPhase] = useState(draft.foundPhase ?? "");
+  const [severity, setSeverity] = useState(draft.severity ?? "");
   const [version, setVersion] = useState(draft.version ?? "");
   const [requestedBy, setRequestedBy] = useState(draft.requestedBy ?? "");
   const [saving, setSaving] = useState(false);
@@ -68,14 +74,14 @@ export function CardDialog({ columns, users, initialColumnId, onClose, onCreated
   // Persiste o rascunho enquanto edita (não some ao fechar sem salvar).
   useEffect(() => {
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ title, priority, type, version, requestedBy }));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ title, priority, type, origin, resource, platform, foundPhase, severity, version, requestedBy }));
     } catch { /* storage bloqueado */ }
-  }, [title, priority, type, version, requestedBy]);
+  }, [title, priority, type, origin, resource, platform, foundPhase, severity, version, requestedBy]);
 
-  const hasContent = !!(title.trim() || priority || type || version.trim() || requestedBy);
+  const hasContent = !!(title.trim() || priority || type || origin || resource || platform || foundPhase || severity || version.trim() || requestedBy);
 
   function clearDraft() {
-    setTitle(""); setPriority(""); setType(""); setVersion(""); setRequestedBy("");
+    setTitle(""); setPriority(""); setType(""); setOrigin(""); setResource(""); setPlatform(""); setFoundPhase(""); setSeverity(""); setVersion(""); setRequestedBy("");
     setColumnId(initialColumnId);
     try { localStorage.removeItem(DRAFT_KEY); } catch { /* storage bloqueado */ }
     setConfirmClear(false);
@@ -90,6 +96,11 @@ export function CardDialog({ columns, users, initialColumnId, onClose, onCreated
         columnId, title,
         priority: priority || undefined,
         type: type || undefined,
+        origin: origin || undefined,
+        resource: resource || undefined,
+        platform: platform || undefined,
+        foundPhase: foundPhase || undefined,
+        severity: severity || undefined,
         version: version.trim() || undefined,
         requestedBy: requestedBy || undefined,
       }),
@@ -103,7 +114,7 @@ export function CardDialog({ columns, users, initialColumnId, onClose, onCreated
 
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Novo card</DialogTitle>
         </DialogHeader>
@@ -153,10 +164,7 @@ export function CardDialog({ columns, users, initialColumnId, onClose, onCreated
               <SelectContent>
                 <SelectGroup>
                   <SelectItem value="none">Sem prioridade</SelectItem>
-                  <SelectItem value="CRITICA">Crítica</SelectItem>
-                  <SelectItem value="ALTA">Alta</SelectItem>
-                  <SelectItem value="MEDIA">Média</SelectItem>
-                  <SelectItem value="BAIXA">Baixa</SelectItem>
+                  {Object.entries(PRIORITY).map(([v, { label }]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
                 </SelectGroup>
               </SelectContent>
             </Select>
@@ -173,6 +181,72 @@ export function CardDialog({ columns, users, initialColumnId, onClose, onCreated
                   <SelectItem value="FEATURE">Feature</SelectItem>
                   <SelectItem value="TAREFA">Tarefa</SelectItem>
                   <SelectItem value="SUBTASK">Subtask</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+
+          <Field>
+            <FieldLabel>Origem</FieldLabel>
+            <Select value={origin || "none"} onValueChange={(v) => setOrigin(v === "none" ? "" : v)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="none">Sem origem</SelectItem>
+                  <SelectItem value="PROD">Produção</SelectItem>
+                  <SelectItem value="HML">HML</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+
+          <Field>
+            <FieldLabel>Recurso</FieldLabel>
+            <Select value={resource || "none"} onValueChange={(v) => setResource(v === "none" ? "" : v)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="none">Sem recurso</SelectItem>
+                  {Object.entries(CARD_RESOURCE).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+
+          <Field>
+            <FieldLabel>Plataforma</FieldLabel>
+            <Select value={platform || "none"} onValueChange={(v) => setPlatform(v === "none" ? "" : v)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="none">Sem plataforma</SelectItem>
+                  {Object.entries(CARD_PLATFORM).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+
+          <Field>
+            <FieldLabel>Fase em que foi achado</FieldLabel>
+            <Select value={foundPhase || "none"} onValueChange={(v) => setFoundPhase(v === "none" ? "" : v)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="none">Sem fase</SelectItem>
+                  {Object.entries(CARD_PHASE).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+
+          <Field>
+            <FieldLabel>Severidade</FieldLabel>
+            <Select value={severity || "none"} onValueChange={(v) => setSeverity(v === "none" ? "" : v)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="none">Sem severidade</SelectItem>
+                  {Object.entries(SEVERITY).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
                 </SelectGroup>
               </SelectContent>
             </Select>
@@ -223,7 +297,7 @@ export function CardDialog({ columns, users, initialColumnId, onClose, onCreated
           <DialogHeader>
             <DialogTitle>Limpar informações?</DialogTitle>
             <DialogDescription>
-              O rascunho deste card (título, prioridade, tipo e versão) será apagado. Não pode ser desfeito.
+              O rascunho deste card (título, prioridade, tipo, origem, recurso, plataforma, fase, severidade e versão) será apagado. Não pode ser desfeito.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

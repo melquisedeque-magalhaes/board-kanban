@@ -11,6 +11,7 @@ import { BoardSwitcher, type BoardLite } from "./BoardSwitcher";
 import { NotificationCenter } from "./NotificationCenter";
 import { avatarColor, initials } from "./colors";
 import { activeFilterCount, type ViewState, type SortMode } from "./view";
+import { PRIORITY, CARD_RESOURCE, CARD_PLATFORM, CARD_PHASE, SEVERITY } from "./colors";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -162,7 +163,7 @@ export function Chrome({
                 )}
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="flex w-60 flex-col gap-3">
+            <PopoverContent align="end" className="flex max-h-[80vh] w-60 flex-col gap-3 overflow-y-auto">
               <div className="flex flex-col gap-1.5">
                 <span className="text-xs font-medium text-muted-foreground">Prioridade</span>
                 <Select value={view.priority ?? "all"}
@@ -171,9 +172,7 @@ export function Chrome({
                   <SelectContent>
                     <SelectGroup>
                       <SelectItem value="all">Todas</SelectItem>
-                      <SelectItem value="ALTA">Alta</SelectItem>
-                      <SelectItem value="MEDIA">Média</SelectItem>
-                      <SelectItem value="BAIXA">Baixa</SelectItem>
+                      {Object.entries(PRIORITY).map(([v, { label }]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
                     </SelectGroup>
                   </SelectContent>
                 </Select>
@@ -189,6 +188,72 @@ export function Chrome({
                       <SelectItem value="BUG">Bug</SelectItem>
                       <SelectItem value="FEATURE">Feature</SelectItem>
                       <SelectItem value="TAREFA">Tarefa</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-medium text-muted-foreground">Origem</span>
+                <Select value={view.origin ?? "all"}
+                  onValueChange={(v) => setView({ ...view, origin: (v === "all" ? null : v) as ViewState["origin"] })}>
+                  <SelectTrigger size="sm"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="all">Todas</SelectItem>
+                      <SelectItem value="PROD">Produção</SelectItem>
+                      <SelectItem value="HML">HML</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-medium text-muted-foreground">Recurso</span>
+                <Select value={view.resource ?? "all"}
+                  onValueChange={(v) => setView({ ...view, resource: (v === "all" ? null : v) as ViewState["resource"] })}>
+                  <SelectTrigger size="sm"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="all">Todos</SelectItem>
+                      {Object.entries(CARD_RESOURCE).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-medium text-muted-foreground">Plataforma</span>
+                <Select value={view.platform ?? "all"}
+                  onValueChange={(v) => setView({ ...view, platform: (v === "all" ? null : v) as ViewState["platform"] })}>
+                  <SelectTrigger size="sm"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="all">Todas</SelectItem>
+                      {Object.entries(CARD_PLATFORM).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-medium text-muted-foreground">Fase</span>
+                <Select value={view.foundPhase ?? "all"}
+                  onValueChange={(v) => setView({ ...view, foundPhase: (v === "all" ? null : v) as ViewState["foundPhase"] })}>
+                  <SelectTrigger size="sm"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="all">Todas</SelectItem>
+                      {Object.entries(CARD_PHASE).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-medium text-muted-foreground">Severidade</span>
+                <Select value={view.severity ?? "all"}
+                  onValueChange={(v) => setView({ ...view, severity: (v === "all" ? null : v) as ViewState["severity"] })}>
+                  <SelectTrigger size="sm"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="all">Todas</SelectItem>
+                      {Object.entries(SEVERITY).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
                     </SelectGroup>
                   </SelectContent>
                 </Select>
@@ -210,7 +275,7 @@ export function Chrome({
               </div>
               {fcount > 0 && (
                 <Button variant="ghost" size="sm" className="justify-start"
-                  onClick={() => setView({ ...view, priority: null, type: null, assignee: null })}>
+                  onClick={() => setView({ ...view, priority: null, type: null, origin: null, resource: null, platform: null, foundPhase: null, severity: null, assignee: null })}>
                   <X data-icon="inline-start" /> Limpar filtros
                 </Button>
               )}

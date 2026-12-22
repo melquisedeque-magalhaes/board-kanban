@@ -70,11 +70,13 @@ export function columnSwatch(name: string, color?: string | null): Swatch {
   return COLUMN_COLORS[name] ?? DEFAULT_COLUMN;
 }
 
+// Prioridade = urgência de negócio. Os valores gravados (CRITICA…BAIXA) são os
+// antigos: só o rótulo mudou, para não quebrar cards existentes nem agentes no MCP.
 export const PRIORITY: Record<string, Swatch & { label: string }> = {
-  CRITICA: { label: "Crítica", bg: "#e5484d", text: "#ffffff" },
-  ALTA: { label: "Alta", bg: "#ffe0db", text: "#b4453a" },
-  MEDIA: { label: "Média", bg: "#fdecc8", text: "#9a6c16" },
-  BAIXA: { label: "Baixa", bg: "#e3e2e0", text: "#5f5e5b" },
+  CRITICA: { label: "Urgente", bg: "#e5484d", text: "#ffffff" },
+  ALTA: { label: "Próxima", bg: "#ffe0db", text: "#b4453a" },
+  MEDIA: { label: "Normal", bg: "#fdecc8", text: "#9a6c16" },
+  BAIXA: { label: "Pode esperar", bg: "#e3e2e0", text: "#5f5e5b" },
 };
 
 export const CARD_TYPE: Record<string, Swatch & { label: string }> = {
@@ -82,6 +84,57 @@ export const CARD_TYPE: Record<string, Swatch & { label: string }> = {
   FEATURE: { label: "Feature", bg: "#d3e5ef", text: "#183347" },
   TAREFA: { label: "Tarefa", bg: "#dbeddb", text: "#1c3829" },
   SUBTASK: { label: "Subtask", bg: "#e8e3f7", text: "#4b2e83" },
+};
+
+// Origem da demanda: ambiente onde ela surgiu.
+export const CARD_ORIGIN: Record<string, Swatch & { label: string }> = {
+  PROD: { label: "Produção", bg: "#fde4cf", text: "#8a3f0c" },
+  HML: { label: "HML", bg: "#dfe3fb", text: "#2f3a86" },
+};
+
+// Recurso (área do produto) e plataforma: rótulos; no card saem em chip neutro.
+export const CARD_RESOURCE = {
+  CHAT: "Chat",
+  WORKFLOW_RUNS: "Workflow e runs",
+  BASE_CONHECIMENTO: "Base de conhecimento",
+  MCP: "MCP",
+  DESKTOP: "Desktop",
+  ADMIN: "Admin",
+  INFRA: "Infra",
+} as const;
+export type CardResource = keyof typeof CARD_RESOURCE;
+
+export const CARD_PLATFORM = {
+  WEB: "Web",
+  DESKTOP_WINDOWS: "Desktop Windows",
+  DESKTOP_MACOS: "Desktop macOS",
+  API: "API",
+} as const;
+export type CardPlatform = keyof typeof CARD_PLATFORM;
+
+// Fase em que o bug foi achado.
+export const CARD_PHASE = {
+  DEV: "Dev",
+  TESTE_QA: "Teste QA",
+  CAMPANHA: "Campanha",
+  NIGHTLY_E2E: "Nightly/e2e",
+  PRODUCAO: "Produção",
+} as const;
+export type CardPhase = keyof typeof CARD_PHASE;
+
+// Severidade = gravidade do defeito; prioridade = urgência de negócio.
+export const SEVERITY = {
+  CRITICA: "Crítica",
+  ALTA: "Alta",
+  MEDIA: "Média",
+  BAIXA: "Baixa",
+} as const;
+export type Severity = keyof typeof SEVERITY;
+export const SEVERITY_SWATCH: Record<Severity, Swatch> = {
+  CRITICA: { bg: "#e5484d", text: "#ffffff" },
+  ALTA: { bg: "#ffe0db", text: "#b4453a" },
+  MEDIA: { bg: "#fdecc8", text: "#9a6c16" },
+  BAIXA: { bg: "#e3e2e0", text: "#5f5e5b" },
 };
 
 // Bloqueio do card: impedimento (vermelho, trava) vs aviso (âmbar, atenção).

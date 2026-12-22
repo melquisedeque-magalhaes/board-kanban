@@ -12,7 +12,7 @@ import {
 import {
   ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem,
 } from "@/components/ui/context-menu";
-import { PRIORITY, CARD_TYPE, BLOCKER, BOT, avatarColor, initials, type Swatch } from "./colors";
+import { PRIORITY, CARD_TYPE, CARD_ORIGIN, CARD_RESOURCE, CARD_PLATFORM, CARD_PHASE, SEVERITY, SEVERITY_SWATCH, BLOCKER, BOT, avatarColor, initials, type Swatch, type CardResource, type CardPlatform, type CardPhase, type Severity } from "./colors";
 import { WorkflowTags, type WorkflowActivity } from "@/components/workflows/workflow-ui";
 
 export function cardLink(id: string) {
@@ -25,6 +25,11 @@ export interface CardData {
   createdAt: string;
   priority?: "CRITICA" | "ALTA" | "MEDIA" | "BAIXA" | null;
   type?: "BUG" | "FEATURE" | "TAREFA" | "SUBTASK" | null;
+  origin?: "PROD" | "HML" | null;
+  resource?: CardResource | null;
+  platform?: CardPlatform | null;
+  foundPhase?: CardPhase | null;
+  severity?: Severity | null;
   blocker?: "IMPEDIMENTO" | "AVISO" | "AJUSTES" | null;
   bot?: boolean;
   aiActivities?: WorkflowActivity[];
@@ -51,6 +56,7 @@ export function CardView({
 }) {
   const pr = card.priority ? PRIORITY[card.priority] : null;
   const ty = card.type ? CARD_TYPE[card.type] : null;
+  const og = card.origin ? CARD_ORIGIN[card.origin] : null;
   const bl = card.blocker ? BLOCKER[card.blocker] : null;
   const kids = card.children ?? [];
   const operating = card.bot || card.aiActivities?.some((activity) => activity.status === "RUNNING");
@@ -131,6 +137,37 @@ export function CardView({
             style={{ background: ty.bg, color: ty.text }}
           >
             {ty.label}
+          </Badge>
+        ) : null}
+        {og ? (
+          <Badge
+            variant="secondary"
+            className="border-transparent font-medium"
+            style={{ background: og.bg, color: og.text }}
+            title={`Origem: ${og.label}`}
+          >
+            {og.label}
+          </Badge>
+        ) : null}
+        {card.resource ? (
+          <Badge variant="outline" className="font-medium" title="Recurso">{CARD_RESOURCE[card.resource]}</Badge>
+        ) : null}
+        {card.platform ? (
+          <Badge variant="outline" className="font-medium" title="Plataforma">{CARD_PLATFORM[card.platform]}</Badge>
+        ) : null}
+        {card.foundPhase ? (
+          <Badge variant="outline" className="font-medium" title="Fase em que o bug foi achado">
+            Fase: {CARD_PHASE[card.foundPhase]}
+          </Badge>
+        ) : null}
+        {card.severity ? (
+          <Badge
+            variant="secondary"
+            className="border-transparent font-medium"
+            style={{ background: SEVERITY_SWATCH[card.severity].bg, color: SEVERITY_SWATCH[card.severity].text }}
+            title="Severidade (gravidade do defeito)"
+          >
+            Sev. {SEVERITY[card.severity]}
           </Badge>
         ) : null}
         {pr ? (
