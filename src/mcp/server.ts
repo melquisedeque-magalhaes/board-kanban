@@ -13,7 +13,7 @@ const PRIORITY_HELP =
   "Urgência de negócio: CRITICA = Urgente, ALTA = Próxima, MEDIA = Normal, BAIXA = Pode esperar. Gravidade do defeito vai em severity";
 const cardType = z.enum(["BUG", "FEATURE", "TAREFA", "SUBTASK"]);
 const cardOrigin = z.enum(["PROD", "HML"]);
-const cardResource = z.enum(["CHAT", "WORKFLOW_RUNS", "BASE_CONHECIMENTO", "MCP", "DESKTOP", "ADMIN", "INFRA"]);
+const cardResource = z.enum(["CHAT", "WORKFLOW_RUNS", "BASE_CONHECIMENTO", "MCP", "ADMIN", "INFRA"]);
 const cardPlatform = z.enum(["WEB", "DESKTOP_WINDOWS", "DESKTOP_MACOS", "API"]);
 const cardPhase = z.enum(["DEV", "TESTE_QA", "CAMPANHA", "NIGHTLY_E2E", "PRODUCAO"]);
 const severity = z.enum(["CRITICA", "ALTA", "MEDIA", "BAIXA"]);

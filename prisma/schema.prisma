@@ -32,7 +32,6 @@ enum CardResource {
   WORKFLOW_RUNS
   BASE_CONHECIMENTO
   MCP
-  DESKTOP
   ADMIN
   INFRA
 }

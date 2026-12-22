@@ -103,7 +103,6 @@ export const CARD_RESOURCE = {
   WORKFLOW_RUNS: "Workflow e runs",
   BASE_CONHECIMENTO: "Base de conhecimento",
   MCP: "MCP",
-  DESKTOP: "Desktop",
   ADMIN: "Admin",
   INFRA: "Infra",
 } as const;
