@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { applyView, isFiltering, canReorder, activeFilterCount, EMPTY_VIEW } from "./view";
+import { applyView, isFiltering, canReorder, activeFilterCount, enteredCardIds, visibleCards, EMPTY_VIEW } from "./view";
 import type { ColumnData } from "./Column";
 
 const card = (over: Partial<ColumnData["cards"][number]>) => ({
@@ -108,5 +108,21 @@ describe("agrupamento fixo por prioridade (default global)", () => {
       ],
     }];
     expect(applyView(c, { ...EMPTY_VIEW, sort: "priority" })[0].cards.map((x) => x.id)).toEqual(["crit", "alta"]);
+  });
+});
+
+describe("card que entra numa coluna longa", () => {
+  const col = (id: string, ids: string[]): ColumnData => ({ id, name: id, position: 1, cards: ids.map((i) => card({ id: i })) });
+
+  it("enteredCardIds acha movidos e criados, e ignora reordenação e saída", () => {
+    const prev = [col("a", ["1", "2", "3"]), col("b", ["4"])];
+    expect(enteredCardIds(prev, [col("a", ["3", "2"]), col("b", ["4", "1", "novo"])])).toEqual(["1", "novo"]);
+    expect(enteredCardIds(prev, [col("a", ["3", "1"]), col("b", ["4"])])).toEqual([]);
+  });
+
+  it("visibleCards mantém o card que entrou, na ordem, além do limite", () => {
+    const cards = ["1", "2", "3", "4", "5"].map((id) => ({ id }));
+    expect(visibleCards(cards, 2).map((c) => c.id)).toEqual(["1", "2"]);
+    expect(visibleCards(cards, 2, new Set(["1", "4"])).map((c) => c.id)).toEqual(["1", "2", "4"]);
   });
 });

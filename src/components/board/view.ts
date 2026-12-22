@@ -62,6 +62,18 @@ export function applyView(columns: ColumnData[], v: ViewState): ColumnData[] {
   });
 }
 
+// Cards que entraram numa coluna entre duas versões do board (movidos ou criados).
+export function enteredCardIds(prev: ColumnData[], next: ColumnData[]): string[] {
+  const before = new Map(prev.flatMap((col) => col.cards.map((c) => [c.id, col.id] as const)));
+  return next.flatMap((col) => col.cards.filter((c) => before.get(c.id) !== col.id).map((c) => c.id));
+}
+
+// Primeiros `limit` cards da coluna, mais os que acabaram de entrar nela: sem isso,
+// card movido para uma coluna longa sumiria atrás do "Mostrar mais".
+export function visibleCards<T extends { id: string }>(cards: T[], limit: number, entered?: ReadonlySet<string>): T[] {
+  return cards.filter((c, i) => i < limit || !!entered?.has(c.id));
+}
+
 // Indica se há qualquer controle de view ativo (busca, faceta ou ordenação).
 // Usado para hints de UI — NÃO para travar o drag (ver canReorder).
 export function isFiltering(v: ViewState): boolean {

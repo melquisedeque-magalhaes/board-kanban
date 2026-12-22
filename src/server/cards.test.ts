@@ -33,7 +33,7 @@ vi.mock("./card-moved-trigger", () => triggerMock);
 
 import {
   resolveColumnId, moveCard, deleteCard, assignCard, unassignCard, addComment,
-  createCard, updateCard, getCard, listColumns, nextCardCode, peekCardCode,
+  createCard, updateCard, validateCardUpdate, getCard, listColumns, nextCardCode, peekCardCode,
   normalizeCardCode, getCardByCode, deleteComment, boardVersion, setCardBot,
   toCardSummary, clampMcpLimit, listCardsSummary, listColumnsSummary,
   listArchivedCardsSummary, MCP_LIST_DEFAULT_LIMIT, MCP_LIST_MAX_LIMIT, isTestColumn,
@@ -331,6 +331,14 @@ describe("campos de classificação do card", () => {
     await expect(updateCard("c1", { foundStage: "DEV" })).rejects.toThrow("foundStage");
     expect(dbMock.card.create).not.toHaveBeenCalled();
     expect(dbMock.card.update).not.toHaveBeenCalled();
+  });
+  it("validateCardUpdate usa o tipo do pedido ou o gravado", async () => {
+    dbMock.card.findUnique.mockResolvedValue({ type: "FEATURE" });
+    await expect(validateCardUpdate("c1", { severity: "ALTA" })).rejects.toThrow("severity");
+    await expect(validateCardUpdate("c1", { type: "BUG", severity: "ALTA" })).resolves.toBeUndefined();
+    await expect(validateCardUpdate("c1", { severity: null, title: "x" })).resolves.toBeUndefined();
+    dbMock.card.findUnique.mockResolvedValue({ type: "BUG" });
+    await expect(validateCardUpdate("c1", { severity: "ALTA" })).resolves.toBeUndefined();
   });
   it("vira bug e recebe os campos na mesma edição", async () => {
     dbMock.card.findUnique.mockResolvedValue({ blocker: null, type: "TAREFA" });
