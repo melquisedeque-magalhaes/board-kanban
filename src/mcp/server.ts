@@ -12,10 +12,10 @@ const priority = z.enum(["CRITICA", "ALTA", "MEDIA", "BAIXA"]);
 const PRIORITY_HELP =
   "Urgência de negócio: CRITICA = Urgente, ALTA = Próxima, MEDIA = Normal, BAIXA = Pode esperar. Gravidade do defeito vai em severity";
 const cardType = z.enum(["BUG", "FEATURE", "TAREFA", "SUBTASK"]);
-const cardOrigin = z.enum(["PROD", "HML"]);
+const cardEnvironment = z.enum(["PROD", "HML"]);
 const cardResource = z.enum(["CHAT", "WORKFLOW_RUNS", "BASE_CONHECIMENTO", "MCP", "ADMIN", "INFRA"]);
 const cardPlatform = z.enum(["WEB", "DESKTOP_WINDOWS", "DESKTOP_MACOS", "API"]);
-const cardPhase = z.enum(["DEV", "TESTE_QA", "CAMPANHA", "NIGHTLY_E2E", "PRODUCAO"]);
+const cardStage = z.enum(["DEV", "TESTE_QA", "CAMPANHA", "NIGHTLY_E2E", "PRODUCAO"]);
 const severity = z.enum(["CRITICA", "ALTA", "MEDIA", "BAIXA"]);
 const blocker = z.enum(["IMPEDIMENTO", "AVISO", "AJUSTES"]);
 const activityType = z.enum(["CREATED", "ANALYZED", "DEVELOPED", "TESTED", "REVIEWED"]);
@@ -142,7 +142,7 @@ export function buildMcpServer() {
     "list_cards",
     {
       description:
-        "Lista cards em RESUMO e paginado, filtrando por coluna, assignee, prioridade, tipo, origem, recurso, plataforma, fase (foundPhase) ou severidade. " +
+        "Lista cards em RESUMO e paginado, filtrando por coluna, assignee, prioridade, tipo, ambiente, recurso, plataforma, etapa (foundStage) ou severidade. " +
         "Para 'todos os cards do usuário X', passe assignee com o id, nome ou e-mail dele. " +
         "O resumo não inclui a descrição (details) nem a documentação do card — para o corpo " +
         `use get_card ou get_card_by_code. Resposta: { total, offset, limit, hasMore, cards }. ` +
@@ -156,10 +156,10 @@ export function buildMcpServer() {
         assignee: z.string().optional().describe("id, nome ou e-mail do responsável"),
         priority: priority.optional().describe(PRIORITY_HELP),
         type: cardType.optional(),
-        origin: cardOrigin.optional().describe("Origem: PROD ou HML"),
+        environment: cardEnvironment.optional().describe("Ambiente: PROD ou HML"),
         resource: cardResource.optional().describe("Recurso — área do produto afetada"),
         platform: cardPlatform.optional().describe("Plataforma onde ocorre"),
-        foundPhase: cardPhase.optional().describe("Só em BUG. Fase em que o bug foi achado"),
+        foundStage: cardStage.optional().describe("Só em BUG. Etapa em que o bug foi achado"),
         severity: severity.optional().describe("Só em BUG. Severidade — gravidade do defeito; prioridade é a urgência de negócio"),
         limit: z.number().int().optional().describe(
           `Cards por página (padrão ${cards.MCP_LIST_DEFAULT_LIMIT}, máximo ${cards.MCP_LIST_MAX_LIMIT})`,
@@ -209,10 +209,10 @@ export function buildMcpServer() {
         documentation: z.string().optional().describe("Links e documentação do card (markdown)"),
         priority: priority.optional().describe(PRIORITY_HELP),
         type: cardType.optional().describe("Tipo: BUG, FEATURE, TAREFA ou SUBTASK"),
-        origin: cardOrigin.optional().describe("Só em BUG. Origem — ambiente onde o problema surgiu: PROD ou HML"),
+        environment: cardEnvironment.optional().describe("Só em BUG. Ambiente onde o problema surgiu: PROD ou HML"),
         resource: cardResource.optional().describe("Recurso — área do produto afetada"),
         platform: cardPlatform.optional().describe("Plataforma onde ocorre"),
-        foundPhase: cardPhase.optional().describe("Só em BUG. Fase em que o bug foi achado"),
+        foundStage: cardStage.optional().describe("Só em BUG. Etapa em que o bug foi achado"),
         severity: severity.optional().describe("Só em BUG. Severidade — gravidade do defeito; prioridade é a urgência de negócio"),
         version: z.string().optional().describe("Versão (ex.: 2.3.1)"),
         branchUrl: z.string().optional().describe("Link da branch/MR (ex.: URL do GitLab/GitHub)"),
@@ -250,10 +250,10 @@ export function buildMcpServer() {
         documentation: z.string().nullable().optional().describe("Links e documentação (markdown; null limpa)"),
         priority: priority.optional().describe(PRIORITY_HELP),
         type: cardType.nullable().optional().describe("Tipo do card: BUG, FEATURE, TAREFA ou SUBTASK"),
-        origin: cardOrigin.nullable().optional().describe("Só em BUG. Origem — ambiente onde o problema surgiu: PROD ou HML (null limpa)"),
+        environment: cardEnvironment.nullable().optional().describe("Só em BUG. Ambiente onde o problema surgiu: PROD ou HML (null limpa)"),
         resource: cardResource.nullable().optional().describe("Recurso — área do produto afetada (null limpa)"),
         platform: cardPlatform.nullable().optional().describe("Plataforma onde ocorre (null limpa)"),
-        foundPhase: cardPhase.nullable().optional().describe("Só em BUG. Fase em que o bug foi achado (null limpa)"),
+        foundStage: cardStage.nullable().optional().describe("Só em BUG. Etapa em que o bug foi achado (null limpa)"),
         severity: severity.nullable().optional().describe("Só em BUG. Severidade — gravidade do defeito; prioridade é a urgência de negócio (null limpa)"),
         version: z.string().nullable().optional().describe("Versão (ex.: 2.3.1)"),
         branchUrl: z.string().nullable().optional().describe("Link da branch/MR (null limpa)"),

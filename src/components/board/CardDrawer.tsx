@@ -14,7 +14,7 @@ import { CardWorkflows } from "@/components/workflows/CardWorkflows";
 import type { WorkflowActivity } from "@/components/workflows/workflow-ui";
 import type { ColumnData } from "./Column";
 import type { UserLite } from "./Chrome";
-import { avatarColor, initials, columnSwatch, CARD_TYPE, PRIORITY, CARD_RESOURCE, CARD_PLATFORM, CARD_PHASE, SEVERITY, BLOCKER, BOT, type CardResource, type CardPlatform, type CardPhase, type Severity } from "./colors";
+import { avatarColor, initials, columnSwatch, CARD_TYPE, PRIORITY, CARD_RESOURCE, CARD_PLATFORM, CARD_STAGE, SEVERITY, BLOCKER, BOT, type CardResource, type CardPlatform, type CardStage, type Severity } from "./colors";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -51,10 +51,10 @@ interface CardDetail {
   documentation: string | null;
   priority: "CRITICA" | "ALTA" | "MEDIA" | "BAIXA" | null;
   type: "BUG" | "FEATURE" | "TAREFA" | "SUBTASK" | null;
-  origin: "PROD" | "HML" | null;
+  environment: "PROD" | "HML" | null;
   resource: CardResource | null;
   platform: CardPlatform | null;
-  foundPhase: CardPhase | null;
+  foundStage: CardStage | null;
   severity: Severity | null;
   blocker: "IMPEDIMENTO" | "AVISO" | "AJUSTES" | null;
   blockerReason: string | null;
@@ -94,7 +94,7 @@ const TYPE_OPTS = [
   { v: "SUBTASK", label: "Subtask" },
 ];
 
-const ORIGIN_OPTS = [
+const ENVIRONMENT_OPTS = [
   { v: "none", label: "Vazio" },
   { v: "PROD", label: "Produção" },
   { v: "HML", label: "HML" },
@@ -110,9 +110,9 @@ const PLATFORM_OPTS = [
   ...Object.entries(CARD_PLATFORM).map(([v, label]) => ({ v, label })),
 ];
 
-const PHASE_OPTS = [
+const STAGE_OPTS = [
   { v: "none", label: "Vazio" },
-  ...Object.entries(CARD_PHASE).map(([v, label]) => ({ v, label })),
+  ...Object.entries(CARD_STAGE).map(([v, label]) => ({ v, label })),
 ];
 
 const SEVERITY_OPTS = [
@@ -553,28 +553,28 @@ export function CardDrawer({ cardId, columns, users, currentUser, onClose, onCha
 
               {card.type === "BUG" ? (
                 <>
-                  <Row icon={Server} label="Origem">
+                  <Row icon={Server} label="Ambiente">
                     <Select
-                      value={card.origin ?? "none"}
-                      onValueChange={(v) => patch({ origin: v === "none" ? null : v })}
+                      value={card.environment ?? "none"}
+                      onValueChange={(v) => patch({ environment: v === "none" ? null : v })}
                     >
                       <SelectTrigger size="sm" className="w-40 border-0 bg-transparent shadow-none hover:bg-accent"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
-                          {ORIGIN_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
+                          {ENVIRONMENT_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
                         </SelectGroup>
                       </SelectContent>
                     </Select>
                   </Row>
-                  <Row icon={Milestone} label="Fase">
+                  <Row icon={Milestone} label="Etapa">
                     <Select
-                      value={card.foundPhase ?? "none"}
-                      onValueChange={(v) => patch({ foundPhase: v === "none" ? null : v })}
+                      value={card.foundStage ?? "none"}
+                      onValueChange={(v) => patch({ foundStage: v === "none" ? null : v })}
                     >
                       <SelectTrigger size="sm" className="w-52 border-0 bg-transparent shadow-none hover:bg-accent"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
-                          {PHASE_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
+                          {STAGE_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
                         </SelectGroup>
                       </SelectContent>
                     </Select>

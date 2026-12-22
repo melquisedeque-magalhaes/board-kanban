@@ -32,9 +32,9 @@ describe("applyView", () => {
     expect(applyView(cols, { ...EMPTY_VIEW, priority: "ALTA" })[0].cards.map((c) => c.id)).toEqual(["1"]);
     expect(applyView(cols, { ...EMPTY_VIEW, assignee: "u1" })[0].cards.map((c) => c.id)).toEqual(["1"]);
   });
-  it("filtra por origem, recurso, plataforma, fase e severidade e conta como filtro ativo", () => {
+  it("filtra por ambiente, recurso, plataforma, etapa e severidade e conta como filtro ativo", () => {
     const c: ColumnData[] = [{ id: "c", name: "A Fazer", position: 1, cards: [
-      card({ id: "p", origin: "PROD" }), card({ id: "h", origin: "HML" }), card({ id: "n" }),
+      card({ id: "p", environment: "PROD" }), card({ id: "h", environment: "HML" }), card({ id: "n" }),
     ] }];
     const r: ColumnData[] = [{ id: "c", name: "A Fazer", position: 1, cards: [
       card({ id: "a", resource: "CHAT", platform: "WEB" }), card({ id: "b", resource: "CHAT", platform: "API" }),
@@ -44,14 +44,14 @@ describe("applyView", () => {
     expect(activeFilterCount(both)).toBe(2);
     expect(isFiltering(both)).toBe(true);
     const f: ColumnData[] = [{ id: "c", name: "A Fazer", position: 1, cards: [
-      card({ id: "a", foundPhase: "CAMPANHA", severity: "ALTA" }),
-      card({ id: "b", foundPhase: "CAMPANHA", severity: "BAIXA", priority: "ALTA" }),
+      card({ id: "a", foundStage: "CAMPANHA", severity: "ALTA" }),
+      card({ id: "b", foundStage: "CAMPANHA", severity: "BAIXA", priority: "ALTA" }),
     ] }];
-    const sev = { ...EMPTY_VIEW, foundPhase: "CAMPANHA" as const, severity: "ALTA" as const };
+    const sev = { ...EMPTY_VIEW, foundStage: "CAMPANHA" as const, severity: "ALTA" as const };
     expect(applyView(f, sev)[0].cards.map((x) => x.id)).toEqual(["a"]);
     expect(activeFilterCount(sev)).toBe(2);
     expect(isFiltering(sev)).toBe(true);
-    const v = { ...EMPTY_VIEW, origin: "PROD" as const };
+    const v = { ...EMPTY_VIEW, environment: "PROD" as const };
     expect(applyView(c, v)[0].cards.map((x) => x.id)).toEqual(["p"]);
     expect(applyView(c, EMPTY_VIEW)[0].cards).toHaveLength(3);
     expect(isFiltering(v)).toBe(true);

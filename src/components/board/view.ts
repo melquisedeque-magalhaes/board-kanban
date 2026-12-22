@@ -1,5 +1,5 @@
 import type { ColumnData } from "./Column";
-import type { CardResource, CardPlatform, CardPhase, Severity } from "./colors";
+import type { CardResource, CardPlatform, CardStage, Severity } from "./colors";
 
 export type SortMode = "manual" | "priority" | "title" | "created";
 export type SortDir = "asc" | "desc";
@@ -8,17 +8,17 @@ export interface ViewState {
   query: string;
   priority: "CRITICA" | "ALTA" | "MEDIA" | "BAIXA" | null;
   type: "BUG" | "FEATURE" | "TAREFA" | null;
-  origin: "PROD" | "HML" | null;
+  environment: "PROD" | "HML" | null;
   resource: CardResource | null;
   platform: CardPlatform | null;
-  foundPhase: CardPhase | null;
+  foundStage: CardStage | null;
   severity: Severity | null;
   assignee: string | null; // user id
   sort: SortMode;
   sortDir: SortDir;
 }
 
-export const EMPTY_VIEW: ViewState = { query: "", priority: null, type: null, origin: null, resource: null, platform: null, foundPhase: null, severity: null, assignee: null, sort: "manual", sortDir: "asc" };
+export const EMPTY_VIEW: ViewState = { query: "", priority: null, type: null, environment: null, resource: null, platform: null, foundStage: null, severity: null, assignee: null, sort: "manual", sortDir: "asc" };
 
 const PRIORITY_RANK: Record<string, number> = { CRITICA: 0, ALTA: 1, MEDIA: 2, BAIXA: 3 };
 export const priorityRank = (p?: string | null) => PRIORITY_RANK[p ?? ""] ?? 9;
@@ -34,10 +34,10 @@ export function applyView(columns: ColumnData[], v: ViewState): ColumnData[] {
       if (q && !`${c.code ?? ""} ${c.title}`.toLowerCase().includes(q)) return false;
       if (v.priority && c.priority !== v.priority) return false;
       if (v.type && c.type !== v.type) return false;
-      if (v.origin && c.origin !== v.origin) return false;
+      if (v.environment && c.environment !== v.environment) return false;
       if (v.resource && c.resource !== v.resource) return false;
       if (v.platform && c.platform !== v.platform) return false;
-      if (v.foundPhase && c.foundPhase !== v.foundPhase) return false;
+      if (v.foundStage && c.foundStage !== v.foundStage) return false;
       if (v.severity && c.severity !== v.severity) return false;
       // Filtro por pessoa casa responsável ou tester: quem testou não some do board
       // quando o card sai de Teste e os responsáveis mudam.
@@ -65,7 +65,7 @@ export function applyView(columns: ColumnData[], v: ViewState): ColumnData[] {
 // Indica se há qualquer controle de view ativo (busca, faceta ou ordenação).
 // Usado para hints de UI — NÃO para travar o drag (ver canReorder).
 export function isFiltering(v: ViewState): boolean {
-  return !!(v.query.trim() || v.priority || v.type || v.origin || v.resource || v.platform || v.foundPhase || v.severity || v.assignee || v.sort !== "manual");
+  return !!(v.query.trim() || v.priority || v.type || v.environment || v.resource || v.platform || v.foundStage || v.severity || v.assignee || v.sort !== "manual");
 }
 
 // O drag reordena/move dentro de `display` (a view já filtrada) e persiste a
@@ -78,6 +78,6 @@ export function canReorder(v: ViewState): boolean {
 }
 
 export function activeFilterCount(v: ViewState): number {
-  return (v.priority ? 1 : 0) + (v.type ? 1 : 0) + (v.origin ? 1 : 0) + (v.resource ? 1 : 0) + (v.platform ? 1 : 0) +
-    (v.foundPhase ? 1 : 0) + (v.severity ? 1 : 0) + (v.assignee ? 1 : 0);
+  return (v.priority ? 1 : 0) + (v.type ? 1 : 0) + (v.environment ? 1 : 0) + (v.resource ? 1 : 0) + (v.platform ? 1 : 0) +
+    (v.foundStage ? 1 : 0) + (v.severity ? 1 : 0) + (v.assignee ? 1 : 0);
 }

@@ -12,7 +12,7 @@ import {
 import {
   ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem,
 } from "@/components/ui/context-menu";
-import { PRIORITY, PRIORITY_FLAG, CARD_TYPE, CARD_ORIGIN, CARD_RESOURCE, CARD_PLATFORM, SEVERITY, SEVERITY_SWATCH, BLOCKER, BOT, avatarColor, initials, type CardResource, type CardPlatform, type CardPhase, type Severity } from "./colors";
+import { PRIORITY, PRIORITY_FLAG, CARD_TYPE, CARD_ENVIRONMENT, CARD_RESOURCE, CARD_PLATFORM, SEVERITY, SEVERITY_SWATCH, BLOCKER, BOT, avatarColor, initials, type CardResource, type CardPlatform, type CardStage, type Severity } from "./colors";
 import { WorkflowTags, type WorkflowActivity } from "@/components/workflows/workflow-ui";
 
 export function cardLink(id: string) {
@@ -25,10 +25,10 @@ export interface CardData {
   createdAt: string;
   priority?: "CRITICA" | "ALTA" | "MEDIA" | "BAIXA" | null;
   type?: "BUG" | "FEATURE" | "TAREFA" | "SUBTASK" | null;
-  origin?: "PROD" | "HML" | null;
+  environment?: "PROD" | "HML" | null;
   resource?: CardResource | null;
   platform?: CardPlatform | null;
-  foundPhase?: CardPhase | null;
+  foundStage?: CardStage | null;
   severity?: Severity | null;
   blocker?: "IMPEDIMENTO" | "AVISO" | "AJUSTES" | null;
   bot?: boolean;
@@ -52,9 +52,9 @@ export function CardView({
 }) {
   const pr = card.priority ? PRIORITY[card.priority] : null;
   const ty = card.type ? CARD_TYPE[card.type] : null;
-  // Contexto numa linha só, sem chip. A fase fica no drawer e no filtro.
+  // Contexto numa linha só, sem chip. A etapa fica no drawer e no filtro.
   const context = [
-    card.origin && CARD_ORIGIN[card.origin].label,
+    card.environment && CARD_ENVIRONMENT[card.environment].label,
     card.resource && CARD_RESOURCE[card.resource],
     card.platform && CARD_PLATFORM[card.platform],
   ].filter(Boolean).join(" · ");

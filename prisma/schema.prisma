@@ -21,7 +21,7 @@ enum CardType {
 }
 
 // Ambiente onde a demanda foi encontrada/aberta.
-enum CardOrigin {
+enum CardEnvironment {
   PROD
   HML
 }
@@ -44,8 +44,8 @@ enum CardPlatform {
   API
 }
 
-// Fase em que o bug foi achado.
-enum CardPhase {
+// Etapa em que o bug foi achado.
+enum CardStage {
   DEV
   TESTE_QA
   CAMPANHA
@@ -124,10 +124,10 @@ model Card {
   documentation String?        @db.Text
   priority      Priority?
   type          CardType?
-  origin        CardOrigin?
+  environment        CardEnvironment?
   resource      CardResource?
   platform      CardPlatform?
-  foundPhase    CardPhase?
+  foundStage    CardStage?
   severity      Severity?
   version       String?
   branchUrl     String?

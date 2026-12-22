@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Copy, Check } from "lucide-react";
 import type { ColumnData } from "./Column";
 import type { UserLite } from "./Chrome";
-import { PRIORITY, CARD_RESOURCE, CARD_PLATFORM, CARD_PHASE, SEVERITY } from "./colors";
+import { PRIORITY, CARD_RESOURCE, CARD_PLATFORM, CARD_STAGE, SEVERITY } from "./colors";
 import { Button } from "@/components/ui/button";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
@@ -17,7 +17,7 @@ import {
 
 const DRAFT_KEY = "cardDraft";
 
-interface Draft { title?: string; priority?: string; type?: string; origin?: string; resource?: string; platform?: string; foundPhase?: string; severity?: string; version?: string; requestedBy?: string }
+interface Draft { title?: string; priority?: string; type?: string; environment?: string; resource?: string; platform?: string; foundStage?: string; severity?: string; version?: string; requestedBy?: string }
 
 function readDraft(): Draft {
   if (typeof window === "undefined") return {};
@@ -36,10 +36,10 @@ export function CardDialog({ columns, users, initialColumnId, onClose, onCreated
   const [title, setTitle] = useState(draft.title ?? "");
   const [priority, setPriority] = useState(draft.priority ?? "");
   const [type, setType] = useState(draft.type ?? "");
-  const [origin, setOrigin] = useState(draft.origin ?? "");
+  const [environment, setEnvironment] = useState(draft.environment ?? "");
   const [resource, setResource] = useState(draft.resource ?? "");
   const [platform, setPlatform] = useState(draft.platform ?? "");
-  const [foundPhase, setFoundPhase] = useState(draft.foundPhase ?? "");
+  const [foundStage, setFoundStage] = useState(draft.foundStage ?? "");
   const [severity, setSeverity] = useState(draft.severity ?? "");
   const [version, setVersion] = useState(draft.version ?? "");
   const [requestedBy, setRequestedBy] = useState(draft.requestedBy ?? "");
@@ -74,14 +74,14 @@ export function CardDialog({ columns, users, initialColumnId, onClose, onCreated
   // Persiste o rascunho enquanto edita (não some ao fechar sem salvar).
   useEffect(() => {
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ title, priority, type, origin, resource, platform, foundPhase, severity, version, requestedBy }));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ title, priority, type, environment, resource, platform, foundStage, severity, version, requestedBy }));
     } catch { /* storage bloqueado */ }
-  }, [title, priority, type, origin, resource, platform, foundPhase, severity, version, requestedBy]);
+  }, [title, priority, type, environment, resource, platform, foundStage, severity, version, requestedBy]);
 
-  const hasContent = !!(title.trim() || priority || type || origin || resource || platform || foundPhase || severity || version.trim() || requestedBy);
+  const hasContent = !!(title.trim() || priority || type || environment || resource || platform || foundStage || severity || version.trim() || requestedBy);
 
   function clearDraft() {
-    setTitle(""); setPriority(""); setType(""); setOrigin(""); setResource(""); setPlatform(""); setFoundPhase(""); setSeverity(""); setVersion(""); setRequestedBy("");
+    setTitle(""); setPriority(""); setType(""); setEnvironment(""); setResource(""); setPlatform(""); setFoundStage(""); setSeverity(""); setVersion(""); setRequestedBy("");
     setColumnId(initialColumnId);
     try { localStorage.removeItem(DRAFT_KEY); } catch { /* storage bloqueado */ }
     setConfirmClear(false);
@@ -96,10 +96,10 @@ export function CardDialog({ columns, users, initialColumnId, onClose, onCreated
         columnId, title,
         priority: priority || undefined,
         type: type || undefined,
-        origin: (type === "BUG" && origin) || undefined,
+        environment: (type === "BUG" && environment) || undefined,
         resource: resource || undefined,
         platform: platform || undefined,
-        foundPhase: (type === "BUG" && foundPhase) || undefined,
+        foundStage: (type === "BUG" && foundStage) || undefined,
         severity: (type === "BUG" && severity) || undefined,
         version: version.trim() || undefined,
         requestedBy: requestedBy || undefined,
@@ -189,12 +189,12 @@ export function CardDialog({ columns, users, initialColumnId, onClose, onCreated
           {type === "BUG" && (
             <>
               <Field>
-                <FieldLabel>Origem</FieldLabel>
-                <Select value={origin || "none"} onValueChange={(v) => setOrigin(v === "none" ? "" : v)}>
+                <FieldLabel>Ambiente</FieldLabel>
+                <Select value={environment || "none"} onValueChange={(v) => setEnvironment(v === "none" ? "" : v)}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      <SelectItem value="none">Sem origem</SelectItem>
+                      <SelectItem value="none">Sem ambiente</SelectItem>
                       <SelectItem value="PROD">Produção</SelectItem>
                       <SelectItem value="HML">HML</SelectItem>
                     </SelectGroup>
@@ -202,13 +202,13 @@ export function CardDialog({ columns, users, initialColumnId, onClose, onCreated
                 </Select>
               </Field>
               <Field>
-                <FieldLabel>Fase em que foi achado</FieldLabel>
-                <Select value={foundPhase || "none"} onValueChange={(v) => setFoundPhase(v === "none" ? "" : v)}>
+                <FieldLabel>Etapa em que foi achado</FieldLabel>
+                <Select value={foundStage || "none"} onValueChange={(v) => setFoundStage(v === "none" ? "" : v)}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      <SelectItem value="none">Sem fase</SelectItem>
-                      {Object.entries(CARD_PHASE).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
+                      <SelectItem value="none">Sem etapa</SelectItem>
+                      {Object.entries(CARD_STAGE).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
                     </SelectGroup>
                   </SelectContent>
                 </Select>
@@ -299,7 +299,7 @@ export function CardDialog({ columns, users, initialColumnId, onClose, onCreated
           <DialogHeader>
             <DialogTitle>Limpar informações?</DialogTitle>
             <DialogDescription>
-              O rascunho deste card (título, prioridade, tipo, origem, recurso, plataforma, fase, severidade e versão) será apagado. Não pode ser desfeito.
+              O rascunho deste card (título, prioridade, tipo, ambiente, recurso, plataforma, etapa, severidade e versão) será apagado. Não pode ser desfeito.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

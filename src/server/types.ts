@@ -1,5 +1,5 @@
-import type { Priority, CardType, CardOrigin, CardResource, CardPlatform, CardPhase, Severity, Blocker } from "@prisma/client";
-export type { Priority, CardType, CardOrigin, CardResource, CardPlatform, CardPhase, Severity, Blocker };
+import type { Priority, CardType, CardEnvironment, CardResource, CardPlatform, CardStage, Severity, Blocker } from "@prisma/client";
+export type { Priority, CardType, CardEnvironment, CardResource, CardPlatform, CardStage, Severity, Blocker };
 
 export interface CardFilter {
   /** id ou nome do board. Escopa a busca e o columnName; sem ele, columnName
@@ -10,10 +10,10 @@ export interface CardFilter {
   assignee?: string; // nome ou id
   priority?: Priority;
   type?: CardType;
-  origin?: CardOrigin;
+  environment?: CardEnvironment;
   resource?: CardResource;
   platform?: CardPlatform;
-  foundPhase?: CardPhase;
+  foundStage?: CardStage;
   severity?: Severity;
 }
 export interface CreateCardInput {
@@ -25,10 +25,10 @@ export interface CreateCardInput {
   details?: string;
   priority?: Priority;
   type?: CardType;
-  origin?: CardOrigin;
+  environment?: CardEnvironment;
   resource?: CardResource;
   platform?: CardPlatform;
-  foundPhase?: CardPhase;
+  foundStage?: CardStage;
   severity?: Severity;
   version?: string;
   branchUrl?: string;
@@ -49,10 +49,10 @@ export interface UpdateCardInput {
   details?: string | null;
   priority?: Priority | null;
   type?: CardType | null;
-  origin?: CardOrigin | null;
+  environment?: CardEnvironment | null;
   resource?: CardResource | null;
   platform?: CardPlatform | null;
-  foundPhase?: CardPhase | null;
+  foundStage?: CardStage | null;
   severity?: Severity | null;
   version?: string | null;
   branchUrl?: string | null;

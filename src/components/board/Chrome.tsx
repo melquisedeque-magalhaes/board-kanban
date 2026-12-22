@@ -11,7 +11,7 @@ import { BoardSwitcher, type BoardLite } from "./BoardSwitcher";
 import { NotificationCenter } from "./NotificationCenter";
 import { avatarColor, initials } from "./colors";
 import { activeFilterCount, type ViewState, type SortMode } from "./view";
-import { PRIORITY, CARD_RESOURCE, CARD_PLATFORM, CARD_PHASE, SEVERITY } from "./colors";
+import { PRIORITY, CARD_RESOURCE, CARD_PLATFORM, CARD_STAGE, SEVERITY } from "./colors";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -193,9 +193,9 @@ export function Chrome({
                 </Select>
               </div>
               <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-medium text-muted-foreground">Origem</span>
-                <Select value={view.origin ?? "all"}
-                  onValueChange={(v) => setView({ ...view, origin: (v === "all" ? null : v) as ViewState["origin"] })}>
+                <span className="text-xs font-medium text-muted-foreground">Ambiente</span>
+                <Select value={view.environment ?? "all"}
+                  onValueChange={(v) => setView({ ...view, environment: (v === "all" ? null : v) as ViewState["environment"] })}>
                   <SelectTrigger size="sm"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
@@ -233,14 +233,14 @@ export function Chrome({
                 </Select>
               </div>
               <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-medium text-muted-foreground">Fase</span>
-                <Select value={view.foundPhase ?? "all"}
-                  onValueChange={(v) => setView({ ...view, foundPhase: (v === "all" ? null : v) as ViewState["foundPhase"] })}>
+                <span className="text-xs font-medium text-muted-foreground">Etapa</span>
+                <Select value={view.foundStage ?? "all"}
+                  onValueChange={(v) => setView({ ...view, foundStage: (v === "all" ? null : v) as ViewState["foundStage"] })}>
                   <SelectTrigger size="sm"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
                       <SelectItem value="all">Todas</SelectItem>
-                      {Object.entries(CARD_PHASE).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
+                      {Object.entries(CARD_STAGE).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
                     </SelectGroup>
                   </SelectContent>
                 </Select>
@@ -275,7 +275,7 @@ export function Chrome({
               </div>
               {fcount > 0 && (
                 <Button variant="ghost" size="sm" className="justify-start"
-                  onClick={() => setView({ ...view, priority: null, type: null, origin: null, resource: null, platform: null, foundPhase: null, severity: null, assignee: null })}>
+                  onClick={() => setView({ ...view, priority: null, type: null, environment: null, resource: null, platform: null, foundStage: null, severity: null, assignee: null })}>
                   <X data-icon="inline-start" /> Limpar filtros
                 </Button>
               )}

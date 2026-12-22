@@ -34,7 +34,7 @@ const cardInclude = {
 const personSelect = { select: { id: true, name: true, avatarUrl: true } } as const;
 const boardCardSelect = {
   id: true, code: true, title: true, position: true, createdAt: true,
-  priority: true, type: true, origin: true, resource: true, platform: true, foundPhase: true, severity: true,
+  priority: true, type: true, environment: true, resource: true, platform: true, foundStage: true, severity: true,
   version: true, blocker: true, bot: true,
   aiActivities: {
     select: {
@@ -175,7 +175,7 @@ export function clampMcpLimit(raw?: number): number {
 
 // `select`, não `include`: assim details/documentation não saem nem do banco.
 const cardSummarySelect = {
-  id: true, code: true, title: true, columnId: true, priority: true, type: true, origin: true, resource: true, platform: true, foundPhase: true, severity: true,
+  id: true, code: true, title: true, columnId: true, priority: true, type: true, environment: true, resource: true, platform: true, foundStage: true, severity: true,
   version: true, branchUrl: true, dueDate: true, position: true, parentId: true,
   blocker: true, blockerReason: true, bot: true, createdAt: true, updatedAt: true,
   assignees: { select: { name: true } },
@@ -192,10 +192,10 @@ interface CardSummarySource {
   columnId: string;
   priority?: unknown;
   type?: unknown;
-  origin?: unknown;
+  environment?: unknown;
   resource?: unknown;
   platform?: unknown;
-  foundPhase?: unknown;
+  foundStage?: unknown;
   severity?: unknown;
   version?: string | null;
   branchUrl?: string | null;
@@ -221,10 +221,10 @@ export interface CardSummary {
   columnId: string;
   priority: unknown;
   type: unknown;
-  origin: unknown;
+  environment: unknown;
   resource: unknown;
   platform: unknown;
-  foundPhase: unknown;
+  foundStage: unknown;
   severity: unknown;
   version: string | null;
   branchUrl: string | null;
@@ -257,10 +257,10 @@ export function toCardSummary(card: CardSummarySource): CardSummary {
     columnId: card.columnId,
     priority: card.priority ?? null,
     type: card.type ?? null,
-    origin: card.origin ?? null,
+    environment: card.environment ?? null,
     resource: card.resource ?? null,
     platform: card.platform ?? null,
-    foundPhase: card.foundPhase ?? null,
+    foundStage: card.foundStage ?? null,
     severity: card.severity ?? null,
     version: card.version ?? null,
     branchUrl: card.branchUrl ?? null,
@@ -295,10 +295,10 @@ async function cardFilterWhere(filter: CardFilter) {
     ...(boardId ? { column: { boardId } } : {}),
     ...(filter.priority ? { priority: filter.priority } : {}),
     ...(filter.type ? { type: filter.type } : {}),
-    ...(filter.origin ? { origin: filter.origin } : {}),
+    ...(filter.environment ? { environment: filter.environment } : {}),
     ...(filter.resource ? { resource: filter.resource } : {}),
     ...(filter.platform ? { platform: filter.platform } : {}),
-    ...(filter.foundPhase ? { foundPhase: filter.foundPhase } : {}),
+    ...(filter.foundStage ? { foundStage: filter.foundStage } : {}),
     ...(filter.severity ? { severity: filter.severity } : {}),
     ...(filter.assignee
       ? { assignees: { some: { OR: [
@@ -555,9 +555,9 @@ export async function unassignCard(id: string, assignees: string[]) {
   });
 }
 
-// Origem, fase e severidade só descrevem defeito. Fora de bug são recusadas (não
+// Ambiente, etapa e severidade só descrevem defeito. Fora de bug são recusadas (não
 // ignoradas em silêncio), para quem usa o MCP saber que o valor não foi gravado.
-const BUG_FIELDS = ["origin", "foundPhase", "severity"] as const;
+const BUG_FIELDS = ["environment", "foundStage", "severity"] as const;
 function assertBugFields(type: unknown, input: Pick<UpdateCardInput, (typeof BUG_FIELDS)[number]>) {
   if (type === "BUG") return;
   const sent = BUG_FIELDS.filter((k) => input[k] != null);
@@ -580,8 +580,8 @@ export async function createCard(input: CreateCardInput) {
     data: {
       columnId, title: input.title, details: input.details ?? input.description,
       documentation: input.documentation,
-      priority: input.priority, type: input.type, origin: input.origin, resource: input.resource, platform: input.platform,
-      foundPhase: input.foundPhase, severity: input.severity, version: input.version,
+      priority: input.priority, type: input.type, environment: input.environment, resource: input.resource, platform: input.platform,
+      foundStage: input.foundStage, severity: input.severity, version: input.version,
       branchUrl: input.branchUrl, requestedById, testedById,
       code, position,
       parentId: input.parentId ?? null,
@@ -625,8 +625,8 @@ export async function updateCard(id: string, input: UpdateCardInput, actor?: str
       data: {
         title: input.title, details: input.details !== undefined ? input.details : input.description,
         documentation: input.documentation,
-        priority: input.priority, type: input.type, origin: leftBug ? null : input.origin, resource: input.resource, platform: input.platform,
-      foundPhase: leftBug ? null : input.foundPhase, severity: leftBug ? null : input.severity, version: input.version,
+        priority: input.priority, type: input.type, environment: leftBug ? null : input.environment, resource: input.resource, platform: input.platform,
+      foundStage: leftBug ? null : input.foundStage, severity: leftBug ? null : input.severity, version: input.version,
         branchUrl: input.branchUrl, requestedById, testedById,
         code: input.code, dueDate, assignees, labels,
         parentId: input.parentId,

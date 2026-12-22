@@ -91,8 +91,8 @@ export const CARD_TYPE: Record<string, Swatch & { label: string }> = {
   SUBTASK: { label: "Subtask", bg: "#e8e3f7", text: "#4b2e83" },
 };
 
-// Origem da demanda: ambiente onde ela surgiu.
-export const CARD_ORIGIN: Record<string, Swatch & { label: string }> = {
+// Ambiente onde o problema surgiu.
+export const CARD_ENVIRONMENT: Record<string, Swatch & { label: string }> = {
   PROD: { label: "Produção", bg: "#fde4cf", text: "#8a3f0c" },
   HML: { label: "HML", bg: "#dfe3fb", text: "#2f3a86" },
 };
@@ -116,15 +116,15 @@ export const CARD_PLATFORM = {
 } as const;
 export type CardPlatform = keyof typeof CARD_PLATFORM;
 
-// Fase em que o bug foi achado.
-export const CARD_PHASE = {
+// Etapa em que o bug foi achado.
+export const CARD_STAGE = {
   DEV: "Dev",
   TESTE_QA: "Teste QA",
   CAMPANHA: "Campanha",
   NIGHTLY_E2E: "Nightly/e2e",
   PRODUCAO: "Produção",
 } as const;
-export type CardPhase = keyof typeof CARD_PHASE;
+export type CardStage = keyof typeof CARD_STAGE;
 
 // Severidade = gravidade do defeito; prioridade = urgência de negócio.
 export const SEVERITY = {
