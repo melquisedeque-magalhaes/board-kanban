@@ -96,11 +96,11 @@ export function CardDialog({ columns, users, initialColumnId, onClose, onCreated
         columnId, title,
         priority: priority || undefined,
         type: type || undefined,
-        origin: origin || undefined,
+        origin: (type === "BUG" && origin) || undefined,
         resource: resource || undefined,
         platform: platform || undefined,
-        foundPhase: foundPhase || undefined,
-        severity: severity || undefined,
+        foundPhase: (type === "BUG" && foundPhase) || undefined,
+        severity: (type === "BUG" && severity) || undefined,
         version: version.trim() || undefined,
         requestedBy: requestedBy || undefined,
       }),
@@ -186,19 +186,47 @@ export function CardDialog({ columns, users, initialColumnId, onClose, onCreated
             </Select>
           </Field>
 
-          <Field>
-            <FieldLabel>Origem</FieldLabel>
-            <Select value={origin || "none"} onValueChange={(v) => setOrigin(v === "none" ? "" : v)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="none">Sem origem</SelectItem>
-                  <SelectItem value="PROD">Produção</SelectItem>
-                  <SelectItem value="HML">HML</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
+          {type === "BUG" && (
+            <>
+              <Field>
+                <FieldLabel>Origem</FieldLabel>
+                <Select value={origin || "none"} onValueChange={(v) => setOrigin(v === "none" ? "" : v)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="none">Sem origem</SelectItem>
+                      <SelectItem value="PROD">Produção</SelectItem>
+                      <SelectItem value="HML">HML</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel>Fase em que foi achado</FieldLabel>
+                <Select value={foundPhase || "none"} onValueChange={(v) => setFoundPhase(v === "none" ? "" : v)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="none">Sem fase</SelectItem>
+                      {Object.entries(CARD_PHASE).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel>Severidade</FieldLabel>
+                <Select value={severity || "none"} onValueChange={(v) => setSeverity(v === "none" ? "" : v)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="none">Sem severidade</SelectItem>
+                      {Object.entries(SEVERITY).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Field>
+            </>
+          )}
 
           <Field>
             <FieldLabel>Recurso</FieldLabel>
@@ -221,32 +249,6 @@ export function CardDialog({ columns, users, initialColumnId, onClose, onCreated
                 <SelectGroup>
                   <SelectItem value="none">Sem plataforma</SelectItem>
                   {Object.entries(CARD_PLATFORM).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
-
-          <Field>
-            <FieldLabel>Fase em que foi achado</FieldLabel>
-            <Select value={foundPhase || "none"} onValueChange={(v) => setFoundPhase(v === "none" ? "" : v)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="none">Sem fase</SelectItem>
-                  {Object.entries(CARD_PHASE).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
-
-          <Field>
-            <FieldLabel>Severidade</FieldLabel>
-            <Select value={severity || "none"} onValueChange={(v) => setSeverity(v === "none" ? "" : v)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="none">Sem severidade</SelectItem>
-                  {Object.entries(SEVERITY).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
                 </SelectGroup>
               </SelectContent>
             </Select>

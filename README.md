@@ -167,6 +167,7 @@ O board e a REST API ficam **atrás de login** (Clerk). O `/api/mcp` **NÃO** �
 ### Enums
 
 - **Priority** (urgência de negócio): `CRITICA` = Urgente, `ALTA` = Próxima, `MEDIA` = Normal, `BAIXA` = Pode esperar
+- **Só em card do tipo `BUG`**: origem, fase e severidade. Mudar o tipo limpa os três
 - **Severity** (gravidade do defeito): `CRITICA`, `ALTA`, `MEDIA`, `BAIXA`
 
 ## MCP Server

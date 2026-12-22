@@ -319,12 +319,36 @@ describe("campos de classificação do card", () => {
   it("grava ao criar", async () => {
     dbMock.card.findMany.mockResolvedValue([]);
     dbMock.card.create.mockResolvedValue({ id: "c1" });
-    await createCard({ columnId: "c1", title: "x", code: "TI-9", origin: "PROD", resource: "MCP", platform: "API", foundPhase: "CAMPANHA", severity: "MEDIA" });
+    await createCard({ columnId: "c1", title: "x", code: "TI-9", type: "BUG", origin: "PROD", resource: "MCP", platform: "API", foundPhase: "CAMPANHA", severity: "MEDIA" });
     expect(dbMock.card.create).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({ origin: "PROD", resource: "MCP", platform: "API", foundPhase: "CAMPANHA", severity: "MEDIA" }),
     }));
   });
+  it("recusa origem, fase e severidade fora de bug, sem gravar", async () => {
+    dbMock.card.findUnique.mockResolvedValue({ blocker: null, type: "FEATURE" });
+    await expect(createCard({ columnId: "c1", title: "x", type: "TAREFA", severity: "ALTA" })).rejects.toThrow("severity");
+    await expect(createCard({ columnId: "c1", title: "x", origin: "HML" })).rejects.toThrow("origin");
+    await expect(updateCard("c1", { foundPhase: "DEV" })).rejects.toThrow("foundPhase");
+    expect(dbMock.card.create).not.toHaveBeenCalled();
+    expect(dbMock.card.update).not.toHaveBeenCalled();
+  });
+  it("vira bug e recebe os campos na mesma edição", async () => {
+    dbMock.card.findUnique.mockResolvedValue({ blocker: null, type: "TAREFA" });
+    dbMock.card.update.mockResolvedValue({ id: "c1" });
+    await updateCard("c1", { type: "BUG", severity: "ALTA" });
+    expect(dbMock.card.update.mock.calls[0][0].data).toMatchObject({ type: "BUG", severity: "ALTA" });
+  });
+  it("deixar de ser bug limpa os campos de bug e mantém recurso e plataforma", async () => {
+    dbMock.card.findUnique.mockResolvedValue({ blocker: null, type: "BUG" });
+    dbMock.card.update.mockResolvedValue({ id: "c1" });
+    await updateCard("c1", { type: "FEATURE" });
+    const { data } = dbMock.card.update.mock.calls[0][0];
+    expect(data).toMatchObject({ type: "FEATURE", origin: null, foundPhase: null, severity: null });
+    expect(data.resource).toBeUndefined();
+    expect(data.platform).toBeUndefined();
+  });
   it("altera e limpa com null", async () => {
+    dbMock.card.findUnique.mockResolvedValue({ blocker: null, type: "BUG" });
     dbMock.card.update.mockResolvedValue({ id: "c1" });
     for (const fields of [
       { origin: "HML", resource: "CHAT", platform: "WEB", foundPhase: "CAMPANHA", severity: "MEDIA" },

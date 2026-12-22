@@ -551,19 +551,49 @@ export function CardDrawer({ cardId, columns, users, currentUser, onClose, onCha
                 </Select>
               </Row>
 
-              <Row icon={Server} label="Origem">
-                <Select
-                  value={card.origin ?? "none"}
-                  onValueChange={(v) => patch({ origin: v === "none" ? null : v })}
-                >
-                  <SelectTrigger size="sm" className="w-40 border-0 bg-transparent shadow-none hover:bg-accent"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {ORIGIN_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </Row>
+              {card.type === "BUG" ? (
+                <>
+                  <Row icon={Server} label="Origem">
+                    <Select
+                      value={card.origin ?? "none"}
+                      onValueChange={(v) => patch({ origin: v === "none" ? null : v })}
+                    >
+                      <SelectTrigger size="sm" className="w-40 border-0 bg-transparent shadow-none hover:bg-accent"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          {ORIGIN_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </Row>
+                  <Row icon={Milestone} label="Fase">
+                    <Select
+                      value={card.foundPhase ?? "none"}
+                      onValueChange={(v) => patch({ foundPhase: v === "none" ? null : v })}
+                    >
+                      <SelectTrigger size="sm" className="w-52 border-0 bg-transparent shadow-none hover:bg-accent"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          {PHASE_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </Row>
+                  <Row icon={Gauge} label="Severidade">
+                    <Select
+                      value={card.severity ?? "none"}
+                      onValueChange={(v) => patch({ severity: v === "none" ? null : v })}
+                    >
+                      <SelectTrigger size="sm" className="w-52 border-0 bg-transparent shadow-none hover:bg-accent"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          {SEVERITY_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </Row>
+                </>
+              ) : null}
 
               <Row icon={Boxes} label="Recurso">
                 <Select
@@ -588,34 +618,6 @@ export function CardDrawer({ cardId, columns, users, currentUser, onClose, onCha
                   <SelectContent>
                     <SelectGroup>
                       {PLATFORM_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </Row>
-
-              <Row icon={Milestone} label="Fase">
-                <Select
-                  value={card.foundPhase ?? "none"}
-                  onValueChange={(v) => patch({ foundPhase: v === "none" ? null : v })}
-                >
-                  <SelectTrigger size="sm" className="w-52 border-0 bg-transparent shadow-none hover:bg-accent"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {PHASE_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </Row>
-
-              <Row icon={Gauge} label="Severidade">
-                <Select
-                  value={card.severity ?? "none"}
-                  onValueChange={(v) => patch({ severity: v === "none" ? null : v })}
-                >
-                  <SelectTrigger size="sm" className="w-52 border-0 bg-transparent shadow-none hover:bg-accent"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {SEVERITY_OPTS.map((o) => <SelectItem key={o.v} value={o.v}>{o.label}</SelectItem>)}
                     </SelectGroup>
                   </SelectContent>
                 </Select>

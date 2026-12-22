@@ -555,7 +555,17 @@ export async function unassignCard(id: string, assignees: string[]) {
   });
 }
 
+// Origem, fase e severidade só descrevem defeito. Fora de bug são recusadas (não
+// ignoradas em silêncio), para quem usa o MCP saber que o valor não foi gravado.
+const BUG_FIELDS = ["origin", "foundPhase", "severity"] as const;
+function assertBugFields(type: unknown, input: Pick<UpdateCardInput, (typeof BUG_FIELDS)[number]>) {
+  if (type === "BUG") return;
+  const sent = BUG_FIELDS.filter((k) => input[k] != null);
+  if (sent.length) throw new Error(`${sent.join(", ")}: só em card do tipo BUG`);
+}
+
 export async function createCard(input: CreateCardInput) {
+  assertBugFields(input.type, input);
   const columnId = await resolveColumnId(input);
   const last = await db.card.findMany({
     where: { columnId }, orderBy: { position: "desc" }, take: 1,
@@ -605,15 +615,18 @@ export async function updateCard(id: string, input: UpdateCardInput, actor?: str
   const actorId = await resolveUserId(actor);
   return db.$transaction(async (tx) => {
     const before = await tx.card.findUnique({
-      where: { id }, select: { blocker: true },
+      where: { id }, select: { blocker: true, type: true },
     });
+    assertBugFields(input.type !== undefined ? input.type : before?.type, input);
+    // Deixou de ser bug: os campos de bug saem junto, senão contam nas métricas.
+    const leftBug = input.type !== undefined && input.type !== "BUG";
     const updated = await tx.card.update({
       where: { id },
       data: {
         title: input.title, details: input.details !== undefined ? input.details : input.description,
         documentation: input.documentation,
-        priority: input.priority, type: input.type, origin: input.origin, resource: input.resource, platform: input.platform,
-      foundPhase: input.foundPhase, severity: input.severity, version: input.version,
+        priority: input.priority, type: input.type, origin: leftBug ? null : input.origin, resource: input.resource, platform: input.platform,
+      foundPhase: leftBug ? null : input.foundPhase, severity: leftBug ? null : input.severity, version: input.version,
         branchUrl: input.branchUrl, requestedById, testedById,
         code: input.code, dueDate, assignees, labels,
         parentId: input.parentId,
