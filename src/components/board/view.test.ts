@@ -126,3 +126,16 @@ describe("card que entra numa coluna longa", () => {
     expect(visibleCards(cards, 2, new Set(["1", "4"])).map((c) => c.id)).toEqual(["1", "2", "4"]);
   });
 });
+
+describe("filtro de plataforma Desktop", () => {
+  const c: ColumnData[] = [{ id: "c", name: "A Fazer", position: 1, cards: [
+    card({ id: "ambos", platform: "DESKTOP" }), card({ id: "win", platform: "DESKTOP_WINDOWS" }),
+    card({ id: "mac", platform: "DESKTOP_MACOS" }), card({ id: "web", platform: "WEB" }), card({ id: "vazio" }),
+  ] }];
+  it.each([
+    ["DESKTOP_WINDOWS", ["ambos", "win"]], ["DESKTOP_MACOS", ["ambos", "mac"]],
+    ["DESKTOP", ["ambos"]], ["WEB", ["web"]],
+  ] as const)("%s mostra %j", (platform, ids) => {
+    expect(applyView(c, { ...EMPTY_VIEW, platform })[0].cards.map((x) => x.id)).toEqual(ids);
+  });
+});

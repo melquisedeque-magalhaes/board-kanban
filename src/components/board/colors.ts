@@ -105,11 +105,17 @@ export const CARD_RESOURCE = {
   MCP: "MCP",
   ADMIN: "Admin",
   INFRA: "Infra",
+  SKILLS: "Skills",
+  AGENTES: "Agentes",
+  PLUGINS: "Plugins",
+  PROJETO: "Projeto",
+  CONFIGURACOES: "Configurações",
 } as const;
 export type CardResource = keyof typeof CARD_RESOURCE;
 
 export const CARD_PLATFORM = {
   WEB: "Web",
+  DESKTOP: "Desktop (Windows e macOS)",
   DESKTOP_WINDOWS: "Desktop Windows",
   DESKTOP_MACOS: "Desktop macOS",
   API: "API",

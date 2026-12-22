@@ -13,8 +13,8 @@ const PRIORITY_HELP =
   "Urgência de negócio: CRITICA = Urgente, ALTA = Próxima, MEDIA = Normal, BAIXA = Pode esperar. Gravidade do defeito vai em severity";
 const cardType = z.enum(["BUG", "FEATURE", "TAREFA", "SUBTASK"]);
 const cardEnvironment = z.enum(["PROD", "HML"]);
-const cardResource = z.enum(["CHAT", "WORKFLOW_RUNS", "BASE_CONHECIMENTO", "MCP", "ADMIN", "INFRA"]);
-const cardPlatform = z.enum(["WEB", "DESKTOP_WINDOWS", "DESKTOP_MACOS", "API"]);
+const cardResource = z.enum(["CHAT", "WORKFLOW_RUNS", "BASE_CONHECIMENTO", "MCP", "ADMIN", "INFRA", "SKILLS", "AGENTES", "PLUGINS", "PROJETO", "CONFIGURACOES"]);
+const cardPlatform = z.enum(["WEB", "DESKTOP", "DESKTOP_WINDOWS", "DESKTOP_MACOS", "API"]);
 const cardStage = z.enum(["DEV", "TESTE_QA", "CAMPANHA", "NIGHTLY_E2E", "PRODUCAO"]);
 const severity = z.enum(["CRITICA", "ALTA", "MEDIA", "BAIXA"]);
 const blocker = z.enum(["IMPEDIMENTO", "AVISO", "AJUSTES"]);
@@ -158,7 +158,7 @@ export function buildMcpServer() {
         type: cardType.optional(),
         environment: cardEnvironment.optional().describe("Ambiente: PROD ou HML"),
         resource: cardResource.optional().describe("Recurso — área do produto afetada"),
-        platform: cardPlatform.optional().describe("Plataforma onde ocorre"),
+        platform: cardPlatform.optional().describe("Plataforma onde ocorre. DESKTOP = Windows e macOS ao mesmo tempo"),
         foundStage: cardStage.optional().describe("Só em BUG. Etapa em que o bug foi achado"),
         severity: severity.optional().describe("Só em BUG. Severidade — gravidade do defeito; prioridade é a urgência de negócio"),
         limit: z.number().int().optional().describe(
@@ -211,7 +211,7 @@ export function buildMcpServer() {
         type: cardType.optional().describe("Tipo: BUG, FEATURE, TAREFA ou SUBTASK"),
         environment: cardEnvironment.optional().describe("Só em BUG. Ambiente onde o problema surgiu: PROD ou HML"),
         resource: cardResource.optional().describe("Recurso — área do produto afetada"),
-        platform: cardPlatform.optional().describe("Plataforma onde ocorre"),
+        platform: cardPlatform.optional().describe("Plataforma onde ocorre. DESKTOP = Windows e macOS ao mesmo tempo"),
         foundStage: cardStage.optional().describe("Só em BUG. Etapa em que o bug foi achado"),
         severity: severity.optional().describe("Só em BUG. Severidade — gravidade do defeito; prioridade é a urgência de negócio"),
         version: z.string().optional().describe("Versão (ex.: 2.3.1)"),
@@ -252,7 +252,7 @@ export function buildMcpServer() {
         type: cardType.nullable().optional().describe("Tipo do card: BUG, FEATURE, TAREFA ou SUBTASK"),
         environment: cardEnvironment.nullable().optional().describe("Só em BUG. Ambiente onde o problema surgiu: PROD ou HML (null limpa)"),
         resource: cardResource.nullable().optional().describe("Recurso — área do produto afetada (null limpa)"),
-        platform: cardPlatform.nullable().optional().describe("Plataforma onde ocorre (null limpa)"),
+        platform: cardPlatform.nullable().optional().describe("Plataforma onde ocorre. DESKTOP = Windows e macOS ao mesmo tempo (null limpa)"),
         foundStage: cardStage.nullable().optional().describe("Só em BUG. Etapa em que o bug foi achado (null limpa)"),
         severity: severity.nullable().optional().describe("Só em BUG. Severidade — gravidade do defeito; prioridade é a urgência de negócio (null limpa)"),
         version: z.string().nullable().optional().describe("Versão (ex.: 2.3.1)"),

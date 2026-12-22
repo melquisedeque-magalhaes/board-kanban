@@ -34,11 +34,17 @@ enum CardResource {
   MCP
   ADMIN
   INFRA
+  SKILLS
+  AGENTES
+  PLUGINS
+  PROJETO
+  CONFIGURACOES
 }
 
 // Onde o problema/demanda acontece.
 enum CardPlatform {
   WEB
+  DESKTOP
   DESKTOP_WINDOWS
   DESKTOP_MACOS
   API

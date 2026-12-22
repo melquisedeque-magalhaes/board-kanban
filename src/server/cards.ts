@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import type { Prisma } from "@prisma/client";
 import { positionBetween } from "@/lib/positions";
 import { CardInputError } from "./types";
+import { platformsMatching } from "@/lib/platform";
 import type {
   CardFilter, CreateCardInput, UpdateCardInput, Blocker,
 } from "./types";
@@ -298,7 +299,7 @@ async function cardFilterWhere(filter: CardFilter) {
     ...(filter.type ? { type: filter.type } : {}),
     ...(filter.environment ? { environment: filter.environment } : {}),
     ...(filter.resource ? { resource: filter.resource } : {}),
-    ...(filter.platform ? { platform: filter.platform } : {}),
+    ...(filter.platform ? { platform: { in: platformsMatching(filter.platform) } } : {}),
     ...(filter.foundStage ? { foundStage: filter.foundStage } : {}),
     ...(filter.severity ? { severity: filter.severity } : {}),
     ...(filter.assignee
