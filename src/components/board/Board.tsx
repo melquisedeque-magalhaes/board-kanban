@@ -12,7 +12,7 @@ import {
   type ColumnActions, type ColumnData,
 } from "./Column";
 import { CardView } from "./Card";
-import { applyView, canReorder, type ViewState } from "./view";
+import { applyView, canReorder, enteredCardIds, type ViewState } from "./view";
 import { positionBetween } from "@/lib/positions";
 import { toast } from "sonner";
 import type { Subscriber } from "./column-subscribers";
@@ -52,6 +52,15 @@ export function Board({ columns, setColumns, users, view, currentUser, onAdd, on
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
   const dragDisabled = !canReorder(view);
   const display = useMemo(() => applyView(columns, view), [columns, view]);
+  // Compara com a versão anterior durante o render (sem effect): o card movido já
+  // aparece no mesmo quadro. Vale para drag, drawer, MCP e outras pessoas.
+  const [lastColumns, setLastColumns] = useState(columns);
+  const [entered, setEntered] = useState<ReadonlySet<string>>(new Set());
+  if (lastColumns !== columns) {
+    const ids = enteredCardIds(lastColumns, columns);
+    setLastColumns(columns);
+    if (ids.length) setEntered(new Set([...entered, ...ids]));
+  }
   const [activeId, setActiveId] = useState<string | null>(null);
   const [newColumn, setNewColumn] = useState<string | null>(null);
   const active = activeId && !isColumnDragId(activeId) ? findCard(columns, activeId) : null;
@@ -247,6 +256,7 @@ export function Board({ columns, setColumns, users, view, currentUser, onAdd, on
                   onOpen={onOpen}
                   onArchive={onArchive}
                   dragDisabled={dragDisabled}
+                  entered={entered}
                   columnActions={columnActions}
                   totalCards={columns.find((raw) => raw.id === c.id)?.cards.length}
                 />

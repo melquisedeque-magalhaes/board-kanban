@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Card, type CardData } from "./Card";
 import { columnSwatch, COLUMN_PALETTE } from "./colors";
+import { visibleCards } from "./view";
 import { ColumnSubscribersPopover } from "./ColumnSubscribersPopover";
 import type { Subscriber } from "./column-subscribers";
 
@@ -65,6 +66,7 @@ export function Column({
   columnActions,
   columnDragDisabled,
   totalCards,
+  entered,
 }: {
   column: ColumnData;
   users: Subscriber[];
@@ -78,13 +80,15 @@ export function Column({
   // já vem filtrado, e uma coluna que parece vazia por causa do filtro não pode
   // oferecer exclusão (o servidor recusaria).
   totalCards?: number;
+  // Cards que entraram na coluna nesta sessão: sempre desenhados, mesmo além da página.
+  entered?: ReadonlySet<string>;
 }) {
   const { setNodeRef: setCardsRef } = useDroppable({ id: column.id });
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState(column.name);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [limit, setLimit] = useState(COLUMN_PAGE_SIZE);
-  const visible = column.cards.slice(0, limit);
+  const visible = visibleCards(column.cards, limit, entered);
   const hidden = column.cards.length - visible.length;
   const cardCount = totalCards ?? column.cards.length;
 

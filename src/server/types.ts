@@ -1,6 +1,9 @@
 import type { Priority, CardType, CardEnvironment, CardResource, CardPlatform, CardStage, Severity, Blocker } from "@prisma/client";
 export type { Priority, CardType, CardEnvironment, CardResource, CardPlatform, CardStage, Severity, Blocker };
 
+/** Entrada recusada por regra do card: a API responde 400 com a mensagem. */
+export class CardInputError extends Error {}
+
 export interface CardFilter {
   /** id ou nome do board. Escopa a busca e o columnName; sem ele, columnName
    *  resolve no board default e a busca sem coluna varre todos os boards. */

@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import type { Prisma } from "@prisma/client";
 import { positionBetween } from "@/lib/positions";
+import { CardInputError } from "./types";
 import type {
   CardFilter, CreateCardInput, UpdateCardInput, Blocker,
 } from "./types";
@@ -159,8 +160,8 @@ export async function listCards(filter: CardFilter) {
 // inteiro ao modelo e estoura a janela.
 //
 // A projeção abaixo mantém o que identifica, ordena e prioriza um card, e joga
-// fora os blobs — quem precisa do corpo chama `get_card`. `listColumns` (UI) e
-// `listCards` (API HTTP) seguem intactas.
+// fora os blobs — quem precisa do corpo chama `get_card`. `listColumns` (UI)
+// usa `boardCardSelect`; `listCards` (API HTTP) segue com a forma completa.
 
 export const MCP_LIST_DEFAULT_LIMIT = 50;
 export const MCP_LIST_MAX_LIMIT = 200;
@@ -561,7 +562,17 @@ const BUG_FIELDS = ["environment", "foundStage", "severity"] as const;
 function assertBugFields(type: unknown, input: Pick<UpdateCardInput, (typeof BUG_FIELDS)[number]>) {
   if (type === "BUG") return;
   const sent = BUG_FIELDS.filter((k) => input[k] != null);
-  if (sent.length) throw new Error(`${sent.join(", ")}: só em card do tipo BUG`);
+  if (sent.length) throw new CardInputError(`${sent.join(", ")}: só em card do tipo BUG`);
+}
+
+// Confere a edição sem gravar. A rota chama antes de mover o card, para não mover
+// (e disparar notificação e trigger) num pedido que será recusado em seguida.
+export async function validateCardUpdate(id: string, input: UpdateCardInput) {
+  if (BUG_FIELDS.every((k) => input[k] == null)) return;
+  const type = input.type !== undefined
+    ? input.type
+    : (await db.card.findUnique({ where: { id }, select: { type: true } }))?.type;
+  assertBugFields(type, input);
 }
 
 export async function createCard(input: CreateCardInput) {

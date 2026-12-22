@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { updateCard, moveCard, getCard, deleteCard } from "@/server/cards";
+import { updateCard, validateCardUpdate, moveCard, getCard, deleteCard } from "@/server/cards";
+import { CardInputError } from "@/server/types";
 import { purgeBlobs } from "@/server/blobs";
 import { requireUser } from "@/server/auth-guard";
 import { syncCurrentUser } from "@/server/users";
@@ -18,6 +19,12 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   if (unauth) return unauth;
   const { id } = await ctx.params;
   const body = await req.json();
+  try {
+    await validateCardUpdate(id, body);
+  } catch (error) {
+    if (error instanceof CardInputError) return new Response(error.message, { status: 400 });
+    throw error;
+  }
   const me = await syncCurrentUser();
   if (body.columnId !== undefined || body.position !== undefined) {
     await moveCard(id, body.columnId, body.position, me?.id);

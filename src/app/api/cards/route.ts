@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { listCards, createCard } from "@/server/cards";
+import { CardInputError } from "@/server/types";
 import { requireUser } from "@/server/auth-guard";
 import { syncCurrentUser } from "@/server/users";
 import type { Priority, CardType, CardEnvironment, CardResource, CardPlatform, CardStage, Severity } from "@prisma/client";
@@ -33,6 +34,10 @@ export async function POST(req: Request) {
     const me = await syncCurrentUser();
     if (me) body.requestedBy = me.id;
   }
-  const card = await createCard(body);
-  return NextResponse.json(card, { status: 201 });
+  try {
+    return NextResponse.json(await createCard(body), { status: 201 });
+  } catch (error) {
+    if (error instanceof CardInputError) return new Response(error.message, { status: 400 });
+    throw error;
+  }
 }

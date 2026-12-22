@@ -4,6 +4,7 @@ vi.mock("@/server/auth-guard", () => ({ requireUser: vi.fn().mockResolvedValue(n
 const cardMocks = vi.hoisted(() => ({
   moveCard: vi.fn(),
   updateCard: vi.fn(),
+  validateCardUpdate: vi.fn(),
   getCard: vi.fn().mockResolvedValue({ id: "card1" }),
   deleteCard: vi.fn(),
 }));
@@ -15,10 +16,25 @@ vi.mock("@/server/users", () => ({ syncCurrentUser }));
 vi.mock("@vercel/blob", () => ({ del: vi.fn() }));
 
 import { PATCH } from "./route";
+import { CardInputError } from "@/server/types";
 
 beforeEach(() => vi.clearAllMocks());
 
 describe("PATCH /api/cards/[id]", () => {
+  it("campo recusado responde 400 e não move o card", async () => {
+    cardMocks.validateCardUpdate.mockRejectedValueOnce(new CardInputError("severity: só em card do tipo BUG"));
+    const response = await PATCH(
+      new Request("http://x/api/cards/card1", {
+        method: "PATCH", body: JSON.stringify({ columnId: "c2", severity: "ALTA" }),
+      }),
+      { params: Promise.resolve({ id: "card1" }) },
+    );
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain("severity");
+    expect(cardMocks.moveCard).not.toHaveBeenCalled();
+    expect(cardMocks.updateCard).not.toHaveBeenCalled();
+  });
+
   it("encaminha o usuário sincronizado ao mover e atualizar o card", async () => {
     const response = await PATCH(
       new Request("http://x/api/cards/card1", {
