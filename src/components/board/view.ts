@@ -1,3 +1,4 @@
+import { platformsMatching } from "@/lib/platform";
 import type { ColumnData } from "./Column";
 import type { CardResource, CardPlatform, CardStage, Severity } from "./colors";
 
@@ -36,7 +37,7 @@ export function applyView(columns: ColumnData[], v: ViewState): ColumnData[] {
       if (v.type && c.type !== v.type) return false;
       if (v.environment && c.environment !== v.environment) return false;
       if (v.resource && c.resource !== v.resource) return false;
-      if (v.platform && c.platform !== v.platform) return false;
+      if (v.platform && !(c.platform && platformsMatching(v.platform).includes(c.platform))) return false;
       if (v.foundStage && c.foundStage !== v.foundStage) return false;
       if (v.severity && c.severity !== v.severity) return false;
       // Filtro por pessoa casa responsável ou tester: quem testou não some do board

@@ -718,6 +718,13 @@ describe("projeção enxuta para MCP", () => {
   });
 
   describe("listCardsSummary", () => {
+    it("filtro por Windows inclui cards dos dois sistemas", async () => {
+      dbMock.card.findMany.mockResolvedValue([]);
+      await listCardsSummary({ platform: "DESKTOP_WINDOWS" });
+      expect(dbMock.card.findMany).toHaveBeenCalledWith(expect.objectContaining({
+        where: expect.objectContaining({ platform: { in: ["DESKTOP_WINDOWS", "DESKTOP"] } }),
+      }));
+    });
     it("devolve envelope paginado e repassa skip/take", async () => {
       dbMock.card.count.mockResolvedValue(578);
       dbMock.card.findMany.mockResolvedValue([fullCard]);
@@ -763,7 +770,7 @@ describe("projeção enxuta para MCP", () => {
 
       const arg = dbMock.card.findMany.mock.calls[0][0];
       expect(arg.where).toMatchObject({
-        archivedAt: null, columnId: "col1", priority: "ALTA", type: "BUG", environment: "PROD", resource: "MCP", platform: "API", foundStage: "CAMPANHA", severity: "MEDIA",
+        archivedAt: null, columnId: "col1", priority: "ALTA", type: "BUG", environment: "PROD", resource: "MCP", platform: { in: ["API"] }, foundStage: "CAMPANHA", severity: "MEDIA",
       });
     });
   });
