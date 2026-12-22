@@ -31,6 +31,11 @@ export const columnDragId = (id: string) => `${COLUMN_DRAG_PREFIX}${id}`;
 export const isColumnDragId = (id: string) => id.startsWith(COLUMN_DRAG_PREFIX);
 export const columnIdFromDragId = (id: string) => id.slice(COLUMN_DRAG_PREFIX.length);
 
+// Cards desenhados por vez em cada coluna. Cada card monta drag e dois menus;
+// desenhar todos (Concluído passa de 500) travava a tela. Busca, filtros e
+// contagem continuam sobre a coluna inteira.
+export const COLUMN_PAGE_SIZE = 30;
+
 export interface ColumnActions {
   onRename: (id: string, name: string) => void;
   onRecolor: (id: string, color: string | null) => void;
@@ -79,6 +84,9 @@ export function Column({
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState(column.name);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [limit, setLimit] = useState(COLUMN_PAGE_SIZE);
+  const visible = column.cards.slice(0, limit);
+  const hidden = column.cards.length - visible.length;
   const cardCount = totalCards ?? column.cards.length;
 
   // Reorder da coluna: o nó inteiro se move, mas só o grip inicia o arraste —
@@ -235,13 +243,22 @@ export function Column({
         </div>
       )}
 
-      <SortableContext items={column.cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
+      <SortableContext items={visible.map((c) => c.id)} strategy={verticalListSortingStrategy}>
         <div ref={setCardsRef} className="flex min-h-2 flex-col gap-2">
-          {column.cards.map((c) => (
+          {visible.map((c) => (
             <Card key={c.id} card={c} statusName={column.name} statusSwatch={swatch} onOpen={onOpen} onArchive={onArchive} dragDisabled={dragDisabled} />
           ))}
         </div>
       </SortableContext>
+      {hidden > 0 && (
+        <button
+          onClick={() => setLimit((n) => n + COLUMN_PAGE_SIZE)}
+          data-testid={`column-show-more-${column.id}`}
+          className="rounded-md border border-dashed px-1.5 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground"
+        >
+          Mostrar mais {Math.min(hidden, COLUMN_PAGE_SIZE)} de {hidden}
+        </button>
+      )}
       <button
         onClick={() => onAdd(column.id)}
         className="flex items-center gap-1 rounded-md px-1.5 py-1.5 text-left text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground"
